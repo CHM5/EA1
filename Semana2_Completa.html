@@ -1,0 +1,1594 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EA1 – Semana 2 | Señal Débil y Amp. Diferencial</title>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<style>
+  :root {
+    --bg:       #0d1117;
+    --surface:  #161b22;
+    --surface2: #21262d;
+    --border:   #30363d;
+    --text:     #e6edf3;
+    --muted:    #8b949e;
+    --red:      #f85149;
+    --orange:   #e3693b;
+    --yellow:   #d29922;
+    --green:    #3fb950;
+    --blue:     #58a6ff;
+    --cyan:     #39c5cf;
+    --purple:   #bc8cff;
+    --pink:     #f778ba;
+    --day-a:    #f85149;  /* Lun-Mar */
+    --day-b:    #d29922;  /* Mié-Jue */
+    --day-c:    #3fb950;  /* Vie-Sáb */
+    --day-d:    #bc8cff;  /* Domingo */
+    --sidebar-w: 260px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.65;
+    display: flex;
+  }
+
+  /* ── SIDEBAR ─────────────────────────────── */
+  nav#sidebar {
+    position: fixed; top: 0; left: 0;
+    width: var(--sidebar-w);
+    height: 100vh;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 1.2rem 0;
+    z-index: 100;
+  }
+  nav#sidebar .logo {
+    font-size: 1.1rem; font-weight: 700;
+    color: var(--blue); padding: 0 1.2rem 1rem;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: .5rem;
+  }
+  nav#sidebar .week-label {
+    font-size: .7rem; font-weight: 600; letter-spacing: .1em;
+    color: var(--muted); text-transform: uppercase;
+    padding: .8rem 1.2rem .3rem;
+  }
+  nav#sidebar a {
+    display: block; padding: .38rem 1.2rem;
+    color: var(--muted); text-decoration: none;
+    font-size: .85rem; border-left: 3px solid transparent;
+    transition: all .15s;
+  }
+  nav#sidebar a:hover { color: var(--text); background: var(--surface2); }
+  nav#sidebar a.active { color: var(--blue); border-color: var(--blue); background: #1c2433; }
+  nav#sidebar a.day-a { border-color: transparent; }
+  nav#sidebar a.day-a.active { color: var(--day-a); border-color: var(--day-a); background: #2d1a1a; }
+  nav#sidebar a.day-b.active { color: var(--day-b); border-color: var(--day-b); background: #2d2510; }
+  nav#sidebar a.day-c.active { color: var(--day-c); border-color: var(--day-c); background: #0f2d17; }
+  nav#sidebar a.day-d.active { color: var(--day-d); border-color: var(--day-d); background: #221a35; }
+
+  /* ── MAIN ──────────────────────────────────── */
+  main {
+    margin-left: var(--sidebar-w);
+    flex: 1;
+    max-width: 960px;
+    padding: 2.5rem 2.5rem 5rem;
+  }
+
+  /* ── HEADER ──────────────────────────────── */
+  header.page-header {
+    text-align: center;
+    padding: 2rem 1rem 3rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 3rem;
+  }
+  header.page-header .badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #1e3a5f, #0d2137);
+    border: 1px solid var(--blue);
+    color: var(--blue); font-size: .75rem; font-weight: 700;
+    letter-spacing: .12em; text-transform: uppercase;
+    padding: .3rem .9rem; border-radius: 20px; margin-bottom: 1rem;
+  }
+  header.page-header h1 { font-size: 2.4rem; font-weight: 800; line-height: 1.2; margin-bottom: .6rem; }
+  header.page-header p { color: var(--muted); font-size: 1rem; max-width: 600px; margin: 0 auto; }
+  .progress-bar {
+    display: flex; gap: .4rem; justify-content: center;
+    margin-top: 1.8rem;
+  }
+  .progress-bar .seg {
+    height: 6px; flex: 1; max-width: 80px; border-radius: 3px;
+  }
+
+  /* ── SECTIONS ───────────────────────────── */
+  section.day-section { margin-bottom: 4rem; }
+  .day-banner {
+    display: flex; align-items: center; gap: 1rem;
+    padding: 1rem 1.4rem;
+    border-radius: 10px;
+    margin-bottom: 1.8rem;
+    border: 1px solid var(--border);
+  }
+  .day-banner .icon { font-size: 2rem; }
+  .day-banner .info h2 { font-size: 1.5rem; font-weight: 700; }
+  .day-banner .info .subtitle { font-size: .85rem; color: var(--muted); margin-top: .1rem; }
+  .day-banner.da { background: linear-gradient(135deg,#2d1a1a,#1a0e0e); border-color: var(--day-a); }
+  .day-banner.da .info h2 { color: var(--day-a); }
+  .day-banner.db { background: linear-gradient(135deg,#2d2510,#1a1600); border-color: var(--day-b); }
+  .day-banner.db .info h2 { color: var(--day-b); }
+  .day-banner.dc { background: linear-gradient(135deg,#0f2d17,#07190b); border-color: var(--day-c); }
+  .day-banner.dc .info h2 { color: var(--day-c); }
+  .day-banner.dd { background: linear-gradient(135deg,#221a35,#150f24); border-color: var(--day-d); }
+  .day-banner.dd .info h2 { color: var(--day-d); }
+
+  /* ── CARDS GRID ─────────────────────────── */
+  .cards { display: grid; grid-template-columns: repeat(auto-fill,minmax(240px,1fr)); gap: 1rem; margin: 1.5rem 0; }
+  .card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.1rem 1.2rem;
+  }
+  .card h4 { font-size: .9rem; font-weight: 700; margin-bottom: .6rem; display: flex; align-items: center; gap: .4rem; }
+  .card p, .card li { font-size: .85rem; color: var(--muted); }
+  .card ul { padding-left: 1.1rem; }
+  .card li { margin-bottom: .25rem; }
+  .card.accent-r { border-top: 3px solid var(--red); }
+  .card.accent-y { border-top: 3px solid var(--yellow); }
+  .card.accent-g { border-top: 3px solid var(--green); }
+  .card.accent-b { border-top: 3px solid var(--blue); }
+  .card.accent-p { border-top: 3px solid var(--purple); }
+  .card.accent-c { border-top: 3px solid var(--cyan); }
+
+  /* ── FORMULA BOX ────────────────────────── */
+  .formula-box {
+    background: #0d1f2d;
+    border: 1px solid #1e4a6e;
+    border-left: 4px solid var(--blue);
+    border-radius: 8px;
+    padding: 1rem 1.3rem;
+    margin: 1rem 0;
+    overflow-x: auto;
+  }
+  .formula-box .label {
+    font-size: .72rem; font-weight: 700; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--blue); margin-bottom: .4rem;
+  }
+
+  /* ── CALLOUT ─────────────────────────────── */
+  .callout {
+    border-radius: 8px; padding: .85rem 1.1rem;
+    margin: 1rem 0; font-size: .88rem;
+    display: flex; gap: .7rem; align-items: flex-start;
+  }
+  .callout .ico { font-size: 1.1rem; flex-shrink: 0; margin-top: .05rem; }
+  .callout.tip  { background: #0f2d17; border: 1px solid #1e5c30; }
+  .callout.warn { background: #2d2510; border: 1px solid #5c4a1e; }
+  .callout.info { background: #0d1f2d; border: 1px solid #1e3a5f; }
+  .callout.danger { background: #2d1a1a; border: 1px solid #5c2020; }
+  .callout.tip   .ico { color: var(--green); }
+  .callout.warn  .ico { color: var(--yellow); }
+  .callout.info  .ico { color: var(--blue); }
+  .callout.danger .ico { color: var(--red); }
+
+  /* ── TABLE ──────────────────────────────── */
+  .tbl-wrap { overflow-x: auto; margin: 1.2rem 0; }
+  table {
+    width: 100%; border-collapse: collapse;
+    font-size: .85rem;
+  }
+  th {
+    background: var(--surface2);
+    color: var(--blue);
+    border: 1px solid var(--border);
+    padding: .6rem .85rem;
+    text-align: left; font-weight: 700;
+  }
+  td {
+    border: 1px solid var(--border);
+    padding: .55rem .85rem;
+    color: var(--text);
+  }
+  tr:nth-child(even) td { background: #1a1f27; }
+  td code { background: var(--surface2); padding: .1rem .35rem; border-radius: 4px; font-size: .82rem; color: var(--cyan); }
+
+  /* ── EXERCISES ──────────────────────────── */
+  .exercise {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+  }
+  .exercise-header {
+    display: flex; align-items: center; gap: 1rem;
+    padding: 1rem 1.3rem;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+  }
+  .exercise-header .num {
+    background: var(--purple);
+    color: #fff; font-weight: 800;
+    width: 2rem; height: 2rem;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 50%; font-size: .85rem; flex-shrink: 0;
+  }
+  .exercise-header .title { font-weight: 600; font-size: .95rem; flex: 1; }
+  .difficulty {
+    font-size: .7rem; font-weight: 700; letter-spacing: .08em;
+    text-transform: uppercase; padding: .2rem .6rem; border-radius: 12px;
+  }
+  .d-easy   { background: #0f2d17; color: var(--green); border: 1px solid #1e5c30; }
+  .d-medium { background: #2d2510; color: var(--yellow); border: 1px solid #5c4a1e; }
+  .d-hard   { background: #2d1a1a; color: var(--red); border: 1px solid #5c2020; }
+  .exercise-body { padding: 1.1rem 1.3rem; }
+  details.solution { margin-top: 1rem; }
+  details.solution summary {
+    cursor: pointer; font-weight: 600; font-size: .88rem;
+    color: var(--blue); padding: .5rem .8rem;
+    background: #0d1f2d; border: 1px solid #1e3a5f;
+    border-radius: 6px; list-style: none; display: flex;
+    align-items: center; gap: .5rem;
+  }
+  details.solution summary::before { content: '▶'; font-size: .7rem; transition: transform .2s; }
+  details.solution[open] summary::before { transform: rotate(90deg); }
+  details.solution .sol-body {
+    background: #0a1520; border: 1px solid #1e3a5f;
+    border-top: none; border-radius: 0 0 6px 6px;
+    padding: 1rem 1.1rem;
+  }
+
+  /* ── MISC ───────────────────────────────── */
+  h3 { font-size: 1.15rem; font-weight: 700; margin: 1.8rem 0 .7rem; color: var(--text); }
+  h4 { font-size: 1rem; font-weight: 700; margin: 1.2rem 0 .5rem; }
+  p { margin-bottom: .75rem; }
+  ul, ol { padding-left: 1.4rem; margin-bottom: .75rem; }
+  li { margin-bottom: .3rem; }
+  code { background: var(--surface2); color: var(--cyan); padding: .15rem .4rem; border-radius: 4px; font-size: .85em; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 2.5rem 0; }
+
+  .section-title {
+    font-size: 1.3rem; font-weight: 800;
+    margin: 2rem 0 1rem;
+    padding-bottom: .5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .chip {
+    display: inline-block; font-size: .72rem; font-weight: 700;
+    padding: .15rem .55rem; border-radius: 10px; margin-right: .3rem;
+  }
+  .chip-r { background: #2d1a1a; color: var(--red); border: 1px solid #5c2020; }
+  .chip-y { background: #2d2510; color: var(--yellow); border: 1px solid #5c4a1e; }
+  .chip-g { background: #0f2d17; color: var(--green); border: 1px solid #1e5c30; }
+  .chip-b { background: #0d1f2d; color: var(--blue); border: 1px solid #1e3a5f; }
+  .chip-p { background: #221a35; color: var(--purple); border: 1px solid #4a2d7a; }
+
+  .highlight {
+    background: linear-gradient(135deg, #0d1f2d, #0a1520);
+    border: 1px solid #1e3a5f;
+    border-radius: 8px; padding: 1rem 1.2rem; margin: 1rem 0;
+  }
+  .highlight strong { color: var(--cyan); }
+
+  /* ── HAMBURGER & OVERLAY ── */
+  .ham-btn{
+    display:none;position:fixed;top:12px;left:12px;z-index:300;
+    background:var(--surface);border:1px solid var(--border);border-radius:8px;
+    padding:8px 12px;cursor:pointer;font-size:1.15rem;line-height:1;
+    color:var(--text);box-shadow:0 2px 8px #0006;
+  }
+  .overlay{
+    display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);
+    z-index:150;opacity:0;transition:opacity .25s;pointer-events:none;
+  }
+  .overlay.open{opacity:1;pointer-events:auto;}
+
+  @media (max-width:768px) {
+    .ham-btn { display: block; }
+    .overlay { display: block; }
+    nav#sidebar {
+      transform: translateX(-100%); transition: transform .25s ease;
+    }
+    nav#sidebar.open { transform: translateX(0); }
+    main {
+      margin-left: 0 !important;
+      padding: 3.5rem 1rem 4rem !important;
+      max-width: 100% !important;
+    }
+    h1 { font-size: 1.5rem !important; line-height: 1.25 !important; }
+    header.page-header h1 { font-size: 1.6rem !important; }
+    .cards { grid-template-columns: 1fr !important; }
+    .cl-grid { grid-template-columns: 1fr !important; }
+    .day-banner { flex-wrap: wrap; gap: .5rem; }
+    .tbl-wrap { font-size: .8rem; }
+  }
+
+  /* ── CHECKLIST PANEL ── */
+  .cl-panel{background:var(--surface);border:1px solid var(--border);border-radius:10px;margin-bottom:2rem;overflow:hidden}
+  .cl-header{display:flex;justify-content:space-between;align-items:center;padding:.9rem 1.2rem;cursor:pointer;border-bottom:1px solid var(--border)}
+  .cl-header span{font-weight:700;font-size:.9rem}
+  .cl-btn{background:none;border:none;color:var(--muted);font-size:1rem;cursor:pointer;transition:transform .2s;padding:0 .3rem}
+  .cl-btn.open{transform:rotate(180deg)}
+  .cl-body{padding:1rem 1.2rem}
+  .cl-bar-wrap{background:var(--surface2);border-radius:20px;height:8px;margin:.4rem 0 .3rem;overflow:hidden}
+  .cl-bar-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,var(--blue),var(--green));width:0%;transition:width .5s ease}
+  .cl-pct{font-size:.78rem;color:var(--muted);margin-bottom:.8rem;display:block}
+  .cl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.3rem}
+  .cl-item{display:flex;align-items:center;gap:.5rem;padding:.3rem .5rem;border-radius:6px;cursor:pointer;transition:background .12s}
+  .cl-item:hover{background:var(--surface2)}
+  .cl-item input[type=checkbox]{accent-color:var(--blue);width:14px;height:14px;cursor:pointer;flex-shrink:0}
+  .cl-item label{font-size:.82rem;cursor:pointer;line-height:1.3;color:var(--muted)}
+  .cl-item.done label{text-decoration:line-through;opacity:.4}
+
+  .back-home{display:flex;align-items:center;gap:.4rem;padding:.45rem 1.2rem;
+    font-size:.82rem;color:var(--muted);text-decoration:none;
+    border-top:1px solid var(--border);margin-top:1rem;transition:.15s;}
+  .back-home:hover{color:var(--blue)}
+  .cl-global-label{font-size:.75rem;color:var(--muted);margin:.6rem 0 .2rem;display:block;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+
+  /* ── CIRCUIT SVG ── */
+  .circuit-wrap{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:1rem;margin:.9rem 0;text-align:center}
+  .circuit-wrap figcaption{font-size:.78rem;color:var(--muted);margin-top:.5rem}
+  svg.ckt{max-width:100%;height:auto}
+</style>
+</head>
+<body>
+<button class="ham-btn" id="ham-btn" onclick="toggleSidebar()" aria-label="Menú">☰</button>
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<!-- ═══════════════ SIDEBAR ═══════════════ -->
+<nav id="sidebar">
+  <div class="logo">📗 EA1 — Semana 2</div>
+
+  <div class="week-label">🔴 Lunes – Martes</div>
+  <a href="#s-potencia" class="day-a">Régimen límite y potencia</a>
+  <a href="#s-termico" class="day-a">Modelo térmico</a>
+  <a href="#s-excursion" class="day-a">Excursión dinámica máx.</a>
+  <a href="#s-rendimiento" class="day-a">Rendimiento clase A</a>
+  <a href="#s-ejemplo-vmos" class="day-a">Ejemplo VMOS VN66AF</a>
+
+  <div class="week-label">🟡 Miércoles – Jueves</div>
+  <a href="#s-modelos" class="day-b">Modelos de pequeña señal</a>
+  <a href="#s-bjt-h" class="day-b">Parámetros h del BJT</a>
+  <a href="#s-fet-gm" class="day-b">Modelo FET (gm, gos)</a>
+  <a href="#s-ec" class="day-b">Configuración EC / FC</a>
+  <a href="#s-cc" class="day-b">Configuración CC / DC</a>
+  <a href="#s-bc" class="day-b">Configuración BC / GC</a>
+  <a href="#s-tabla-conf" class="day-b">Tabla comparativa</a>
+
+  <div class="week-label">🟢 Viernes – Sábado</div>
+  <a href="#s-diferencial" class="day-c">Amplificador diferencial</a>
+  <a href="#s-cmrr" class="day-c">CMRR y modo común</a>
+  <a href="#s-fuentes" class="day-c">Fuentes de corriente activas</a>
+  <a href="#s-espejo" class="day-c">Espejo · Widlar · Cascode</a>
+  <a href="#s-proyecto-dif" class="day-c">Diseño diferencial (CA3086)</a>
+
+  <div class="week-label">🟣 Domingo — Práctica</div>
+  <a href="#s-ejercicios" class="day-d">Ejercicios resueltos (10)</a>
+  <a href="index.html" class="back-home">← Volver al inicio</a>
+</nav>
+
+<!-- ═══════════════ MAIN ═══════════════ -->
+<main>
+
+<!-- HEADER -->
+<header class="page-header">
+  <div class="badge">📅 Semana 2 · 2–8 junio</div>
+  <h1>Señal Débil, Disipadores<br>y Amplificador Diferencial</h1>
+  <p>Régimen límite · Modelos pequeña señal BJT/FET · Configuraciones EC/CC/BC · Diferencial · Fuentes de corriente</p>
+  <div class="progress-bar">
+    <div class="seg" style="background:var(--day-a)"></div>
+    <div class="seg" style="background:var(--day-a)"></div>
+    <div class="seg" style="background:var(--day-b)"></div>
+    <div class="seg" style="background:var(--day-b)"></div>
+    <div class="seg" style="background:var(--day-c)"></div>
+    <div class="seg" style="background:var(--day-c)"></div>
+    <div class="seg" style="background:var(--day-d)"></div>
+  </div>
+</header>
+
+<!-- ═══════════════════════════════════════
+     🔴 LUNES – MARTES: RÉGIMEN LÍMITE
+═════════════════════════════════════════ -->
+<section class="day-section" id="s-potencia">
+  <div class="day-banner da">
+    <span class="icon">🌡️</span>
+    <div class="info">
+      <h2>Lunes – Martes</h2>
+      <div class="subtitle">Régimen límite · Potencia · Disipadores · Excursión dinámica</div>
+    </div>
+  </div>
+
+  <h3 id="s-potencia">Régimen Límite y Potencia Disipada</h3>
+  <p>
+    En amplificadores de <strong>Clase A</strong> el transistor conduce durante <em>todo</em> el ciclo de la señal.
+    La potencia disipada es <strong>máxima cuando la señal alterna se anula</strong> (solo componente continua):
+  </p>
+
+  <div class="formula-box">
+    <div class="label">Potencia disipada máxima (reposo)</div>
+    \[ P_{dm} = V_{DSQ} \cdot I_{DQ} \quad \text{(FET)} \qquad P_{dm} = V_{CEQ} \cdot I_{CQ} \quad \text{(BJT)} \]
+  </div>
+
+  <div class="cards">
+    <div class="card accent-r">
+      <h4>🔥 ¿Por qué Clase A disipa más?</h4>
+      <p>En reposo, todo \(V_{CC}\) cae sobre el transistor y toda \(I_Q\) lo recorre. Cuando entra señal, parte de la potencia se transfiere a la carga (útil). Por eso <em>la disipación disminuye con señal</em>.</p>
+    </div>
+    <div class="card accent-y">
+      <h4>📊 Zona Segura de Operación (SOA)</h4>
+      <p>Región del plano \(I_D\)–\(V_{DS}\) donde el transistor opera sin peligro. Limitada por:</p>
+      <ul>
+        <li>Corriente máxima \(I_{Dmax}\)</li>
+        <li>Tensión máxima \(BV_{DSS}\)</li>
+        <li>Potencia máxima \(P_{dmax}\)</li>
+      </ul>
+    </div>
+    <div class="card accent-b">
+      <h4>⚠️ Factor de seguridad tensión</h4>
+      <p>Al corte, \(V_{DS}\) alcanza \(V_{DD}\). Se verifica:</p>
+      \[ \frac{V_{DD}}{BV_{DS\,min}} < 0{,}7 \]
+      <p>En el ejemplo VMOS: \(45/60 = 0{,}75\) ✓</p>
+    </div>
+  </div>
+
+  <!-- MODELO TÉRMICO -->
+  <h3 id="s-termico">Modelo Térmico – Resistencias Térmicas</h3>
+  <p>
+    El calor fluye desde la juntura del transistor hasta el ambiente a través de varias <strong>resistencias térmicas</strong>
+    \(\theta\) (en °C/W), análogas a resistencias eléctricas. La temperatura de juntura \(T_j\) no debe exceder \(T_{j\,max}\).
+  </p>
+
+  <div class="formula-box">
+    <div class="label">Cadena térmica juntura → ambiente</div>
+    \[
+    \theta_{ja} = \theta_{jc} + \theta_{cd} + \theta_{da}
+    \]
+    <p style="font-size:.82rem;color:var(--muted);margin-top:.5rem;">
+      jc = juntura→cápsula · cd = cápsula→disipador · da = disipador→ambiente
+    </p>
+  </div>
+
+  <div class="formula-box">
+    <div class="label">Temperatura de juntura y potencia máxima</div>
+    \[
+    T_j = T_{amb} + P_d \cdot \theta_{ja} \qquad \Longrightarrow \qquad P_{d\,max} = \frac{T_{j\,max} - T_{amb}}{\theta_{ja}}
+    \]
+  </div>
+
+  <div class="cards">
+    <div class="card accent-r">
+      <h4>🌡️ \(\theta_{ja}\) — Juntura–Ambiente</h4>
+      <p>Resistencia térmica total sin disipador (encapsulado al aire libre). Valor típico: 50–200 °C/W para transistores pequeña señal.</p>
+    </div>
+    <div class="card accent-y">
+      <h4>🧱 \(\theta_{jc}\) — Juntura–Cápsula</h4>
+      <p>Resistencia interna del empaquetado. El fabricante la especifica en el datasheet. Ejemplo VN66AF (TO-202): \(\theta_{jc}=10{,}4\)°C/W.</p>
+    </div>
+    <div class="card accent-g">
+      <h4>♨️ \(\theta_{da}\) — Disipador–Ambiente</h4>
+      <p>Depende del tamaño y material del disipador. Si el disipador no es suficiente se calcula el \(\theta_{da}\) necesario:</p>
+      \[ \theta_{da} \leq \theta_{ja\,req} - \theta_{jc} - \theta_{cd} \]
+    </div>
+  </div>
+
+  <div class="callout warn">
+    <span class="ico">⚠️</span>
+    <div>
+      <strong>Cuándo es necesario disipador:</strong> Si la resistencia térmica juntura–ambiente del encapsulado al aire
+      (\(\theta_{ja\,enc}\)) supera el valor máximo requerido (\(\theta_{ja\,req} = (T_{j\,max}-T_{amb})/P_{dm}\)),
+      <em>se debe agregar un disipador externo</em>.
+    </div>
+  </div>
+
+  <!-- EXCURSIÓN DINÁMICA -->
+  <h3 id="s-excursion">Excursión Dinámica Máxima</h3>
+  <p>
+    La señal alterna hace que el punto de trabajo se desplace a lo largo de la <strong>recta de carga dinámica</strong>
+    (pendiente \(-1/R_d\), con \(R_d = R_D \| R_L\)). La excursión máxima simétrica está limitada por:
+  </p>
+
+  <div class="formula-box">
+    <div class="label">Límite por el corte (excursión hacia abajo)</div>
+    \[ V_{ds\,max} = I_{DQ} \cdot R_d \]
+  </div>
+
+  <div class="formula-box">
+    <div class="label">Punto de máxima excursión M (hacia la zona lineal)</div>
+    \[
+    I_{DM} = 2\,I_{DQ} \qquad V_{DSM} = V_{DSQ} - I_{DQ}\cdot R_d
+    \]
+    <p style="font-size:.82rem;color:var(--muted);margin-top:.4rem;">
+      Se verifica que M pertenece a la zona activa: \(V_{DSM} > (V_{GSM} - V_P)\) para JFET,
+      o \(V_{DSM} > (V_{GSM} - V_T)\) para MOSFET.
+    </p>
+  </div>
+
+  <div class="callout info">
+    <span class="ico">💡</span>
+    <div>
+      Si M <em>no</em> pertenece a la zona activa, la excursión queda limitada por la región de resistencia
+      controlada por tensión (zona lineal del FET) y hay que hallar por interpolación el valor real de excursión.
+    </div>
+  </div>
+
+  <!-- RENDIMIENTO -->
+  <h3 id="s-rendimiento">Rendimiento de Conversión de Potencia (Clase A)</h3>
+
+  <div class="formula-box">
+    <div class="label">Potencia de salida y rendimiento</div>
+    \[
+    P_s = \frac{V_{ds\,max} \cdot I_{d\,max}}{2} \qquad P_{CC} = V_{DD} \cdot I_{DQ} \qquad \eta = \frac{P_s}{P_{CC}} \cdot 100\,\%
+    \]
+  </div>
+
+  <div class="callout tip">
+    <span class="ico">✅</span>
+    <div>
+      El rendimiento máximo teórico de clase A es <strong>25 %</strong> (con carga resistiva en colector/drenaje).
+      En la práctica se obtienen valores del <strong>10–15 %</strong>, típicos de amplificadores de bajo nivel.
+    </div>
+  </div>
+
+  <!-- EJEMPLO VMOS -->
+  <h3 id="s-ejemplo-vmos">🔧 Ejemplo Completo: MOSFET VMOS VN66AF</h3>
+  <div class="highlight">
+    <p><strong>Datos:</strong> \(V_{DD}=45\,\text{V}\), \(R_1=560\,\text{k}\Omega\), \(R_2=120\,\text{k}\Omega\), \(R_D=220\,\Omega\), \(R_S=5\,\text{k}\Omega\), \(R_L=200\,\Omega\), \(I_{DQ}=120\,\text{mA}\), \(T_{amb}=25\,°C\), \(T_{j\,max}=150\,°C\).</p>
+    <p>Del datasheet: \(V_T=1{,}7\,\text{V}\), \(B=14{,}5\,\text{mA/V}^2\), \(BV_{DSS}=60\,\text{V}\), \(\theta_{jc}=10{,}4\,°\text{C/W}\).</p>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <tr><th>Paso</th><th>Cálculo</th><th>Resultado</th></tr>
+      <tr><td>Thevenin entrada</td><td>\(V_{GT}=45\cdot\frac{120}{680}=7{,}94\,\text{V}\), \(R_{GT}=99\,\text{k}\Omega\)</td><td>\(V_{GT}=7{,}94\,\text{V}\)</td></tr>
+      <tr><td>Polarización</td><td>\(V_{GSQ}=1{,}7+\sqrt{0{,}12/0{,}0145}=4{,}58\,\text{V}\) → \(R=28\,\Omega \approx 27\,\Omega\)</td><td>\(I_{DQ}=120\,\text{mA}\)</td></tr>
+      <tr><td>Tensión reposo</td><td>\(V_{DSQ}=45-0{,}12\cdot247=15{,}34\,\text{V}\)</td><td>\(V_{DSQ}=15{,}34\,\text{V}\)</td></tr>
+      <tr><td>Potencia disipada</td><td>\(P_{dm}=0{,}12\cdot15{,}34=1{,}84\,\text{W}\)</td><td>\(P_{dm}=1{,}84\,\text{W}\)</td></tr>
+      <tr><td>θ<sub>ja</sub> requerida</td><td>\(\theta_{ja}=(150-25)/1{,}84=67{,}9\,°\text{C/W}\)</td><td>Encapsulado al aire = 104 °C/W → <strong>necesita disipador</strong></td></tr>
+      <tr><td>Disipador necesario</td><td>\(\theta_{da} \leq 67{,}9-10{,}4-7{,}5=50\,°\text{C/W}\)</td><td>\(\theta_{da} \leq 50\,°\text{C/W}\)</td></tr>
+      <tr><td>Excursión máxima</td><td>\(R_d=220\|200=105\,\Omega\) → \(V_{ds\,max}=0{,}12\cdot105=12{,}6\,\text{V}\) (limitada a ~11,44 V por zona lineal)</td><td>\(V_{ds\,max}\approx11{,}44\,\text{V}\)</td></tr>
+      <tr><td>Rendimiento</td><td>\(P_s=11{,}44\cdot0{,}109/2=0{,}623\,\text{W}\) → \(\eta=0{,}623/5{,}4=11{,}5\,\%\)</td><td>\(\eta\approx11{,}5\,\%\)</td></tr>
+    </table>
+  </div>
+</section>
+
+<hr>
+
+<!-- ═══════════════════════════════════════
+     🟡 MIÉRCOLES – JUEVES: PEQUEÑA SEÑAL
+═════════════════════════════════════════ -->
+<section class="day-section" id="s-modelos">
+  <div class="day-banner db">
+    <span class="icon">📐</span>
+    <div class="info">
+      <h2>Miércoles – Jueves</h2>
+      <div class="subtitle">Modelos pequeña señal BJT y FET · Configuraciones EC / CC / BC · FC / DC / GC</div>
+    </div>
+  </div>
+
+  <h3 id="s-modelos">Modelos de Pequeña Señal</h3>
+  <p>
+    Cuando el transistor está bien polarizado y la señal alterna es <em>pequeña</em> respecto al punto de reposo,
+    podemos <strong>linealizar</strong> su comportamiento y reemplazarlo por un modelo circuital equivalente lineal.
+  </p>
+
+  <div class="callout info">
+    <span class="ico">💡</span>
+    <div>
+      <strong>Condiciones para pequeña señal BJT:</strong> la variación de tensión base-emisor debe ser \(\ll V_T = 25\,\text{mV}\).
+      Para FET: la variación de \(V_{GS}\) debe ser \(\ll |V_P|\) (JFET) o \(\ll (V_{GSQ}-V_T)\) (MOSFET).
+    </div>
+  </div>
+
+  <!-- PARÁMETROS H BJT -->
+  <h3 id="s-bjt-h">Parámetros Híbridos del BJT</h3>
+  <p>
+    El modelo híbrido \(\mathbf{h}\) describe el transistor bipolar mediante 4 parámetros
+    (dependen del punto de polarización y de la configuración: EC, CC, BC):
+  </p>
+
+  <div class="tbl-wrap">
+    <table>
+      <tr>
+        <th>Parámetro</th><th>Símbolo EC</th><th>Definición</th><th>Valor típico (NPN)</th>
+      </tr>
+      <tr>
+        <td>Resistencia de entrada</td>
+        <td><code>hie</code></td>
+        <td>\(h_{ie} = \frac{v_{be}}{i_b}\Big|_{v_{ce}=0} = \frac{h_{fe}}{g_m}\)</td>
+        <td>1–5 kΩ</td>
+      </tr>
+      <tr>
+        <td>Ganancia corriente (fwd)</td>
+        <td><code>hfe</code></td>
+        <td>\(h_{fe} = \frac{i_c}{i_b}\Big|_{v_{ce}=0}\)</td>
+        <td>50–500</td>
+      </tr>
+      <tr>
+        <td>Admitancia de salida</td>
+        <td><code>hoe</code></td>
+        <td>\(h_{oe} = \frac{i_c}{v_{ce}}\Big|_{i_b=0} = \frac{1}{r_o}\)</td>
+        <td>10–100 µS</td>
+      </tr>
+      <tr>
+        <td>Realimentación inversa</td>
+        <td><code>hre</code></td>
+        <td>\(h_{re} = \frac{v_{be}}{v_{ce}}\Big|_{i_b=0}\)</td>
+        <td>≈ 0 (despreciable)</td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- Circuito equivalente híbrido EC -->
+  <div class="circuit-wrap">
+    <figure>
+      <svg class="ckt" width="520" height="130" viewBox="0 0 520 130">
+        <style>.w{stroke:#8b949e;stroke-width:1.5;fill:none}.lbl{fill:#e6edf3;font-size:11px;font-family:monospace;font-weight:600}.mu{fill:#8b949e;font-size:10px;font-family:monospace}</style>
+        <!-- B terminal -->
+        <line x1="10" y1="65" x2="40" y2="65" class="w"/>
+        <text x="5" y="60" class="mu">B</text>
+        <!-- hie resistor -->
+        <rect x="40" y="52" width="50" height="26" rx="3" fill="#21262d" stroke="#d29922" stroke-width="1.5"/>
+        <text x="65" y="68" class="lbl" text-anchor="middle" fill="#d29922">hie</text>
+        <!-- ib current label -->
+        <text x="65" y="47" class="mu" text-anchor="middle">ib →</text>
+        <!-- Node between hie and hfe source -->
+        <line x1="90" y1="65" x2="130" y2="65" class="w"/>
+        <!-- hfe*ib current source -->
+        <circle cx="160" cy="65" r="22" class="w" stroke="#58a6ff"/>
+        <line x1="148" y1="65" x2="145" y2="55" stroke="#58a6ff" stroke-width="1.5"/>
+        <line x1="145" y1="55" x2="155" y2="55" stroke="#58a6ff" stroke-width="1.5"/>
+        <text x="160" y="69" class="lbl" text-anchor="middle" fill="#58a6ff">hfe·ib</text>
+        <!-- wires up/down for current source -->
+        <line x1="160" y1="43" x2="160" y2="30" class="w"/>
+        <line x1="160" y1="87" x2="160" y2="100" class="w"/>
+        <!-- top rail to RC -->
+        <line x1="160" y1="30" x2="350" y2="30" class="w"/>
+        <!-- RC -->
+        <line x1="350" y1="30" x2="350" y2="42" class="w"/>
+        <rect x="330" y="42" width="40" height="28" rx="3" fill="#21262d" stroke="#f85149" stroke-width="1.5"/>
+        <text x="350" y="60" class="lbl" text-anchor="middle" fill="#f85149">RC</text>
+        <line x1="350" y1="70" x2="350" y2="100" class="w"/>
+        <!-- hoe (ro) parallel with RC -->
+        <line x1="300" y1="30" x2="300" y2="42" class="w"/>
+        <rect x="280" y="42" width="40" height="28" rx="3" fill="#21262d" stroke="#bc8cff" stroke-width="1.5"/>
+        <text x="300" y="60" class="lbl" text-anchor="middle" fill="#bc8cff">1/hoe</text>
+        <line x1="300" y1="70" x2="300" y2="100" class="w"/>
+        <!-- RL load -->
+        <line x1="420" y1="30" x2="420" y2="42" class="w"/>
+        <rect x="400" y="42" width="40" height="28" rx="3" fill="#21262d" stroke="#3fb950" stroke-width="1.5"/>
+        <text x="420" y="60" class="lbl" text-anchor="middle" fill="#3fb950">RL</text>
+        <line x1="420" y1="70" x2="420" y2="100" class="w"/>
+        <!-- Connect top -->
+        <line x1="350" y1="30" x2="420" y2="30" class="w"/>
+        <!-- bottom rail -->
+        <line x1="10" y1="100" x2="490" y2="100" class="w"/>
+        <line x1="160" y1="100" x2="160" y2="100" class="w"/>
+        <!-- E terminal -->
+        <text x="5" y="103" class="mu">E</text>
+        <!-- Vo label -->
+        <line x1="490" y1="30" x2="490" y2="100" class="w" stroke-dasharray="3,2"/>
+        <text x="495" y="65" class="mu">Vo</text>
+        <!-- Vi label -->
+        <text x="3" y="82" class="mu">Vi</text>
+        <line x1="10" y1="65" x2="10" y2="100" class="w" stroke-dasharray="3,2"/>
+      </svg>
+      <figcaption>Modelo híbrido EC — hie (entrada) · hfe·ib (fuente controlada) · 1/hoe (salida) · RC ∥ RL</figcaption>
+    </figure>
+  </div>
+
+  <div class="formula-box">
+    <div class="label">Transconductancia y parámetros de pequeña señal</div>
+    \[
+    g_m = \frac{I_{CQ}}{V_T} = 40\,I_{CQ}\;\text{(A/V)}  \qquad
+    h_{ie} = \frac{h_{fe}}{g_m} = \frac{h_{fe} \cdot V_T}{I_{CQ}}
+    \]
+    \[
+    h_{ib} = \frac{h_{ie}}{1+h_{fe}} \approx \frac{1}{g_m} = \frac{V_T}{I_{CQ}}
+    \]
+  </div>
+
+  <div class="cards">
+    <div class="card accent-y">
+      <h4>🔄 Conversión entre configuraciones</h4>
+      <p>Los parámetros h dependen de la configuración. Relaciones importantes:</p>
+      \[ h_{ie} = (1+h_{fe})\,h_{ib} \]
+      \[ h_{fe} = -\frac{h_{fb}}{1+h_{fb}} \approx h_{fe} \]
+    </div>
+    <div class="card accent-b">
+      <h4>📏 Resistencia de salida \(r_o\)</h4>
+      <p>Asociada al efecto Early (modulación del ancho de base):</p>
+      \[ r_o = \frac{1}{h_{oe}} = \frac{V_A}{I_{CQ}} \]
+      <p>Con \(V_A\) = tensión de Early (50–200 V típico).</p>
+    </div>
+  </div>
+
+  <!-- MODELO FET -->
+  <h3 id="s-fet-gm">Modelo de Pequeña Señal del FET</h3>
+  <p>
+    El FET presenta entrada de <strong>altísima impedancia</strong> (\(i_G = 0\)). Su modelo se reduce a:
+  </p>
+
+  <div class="formula-box">
+    <div class="label">Ecuaciones del modelo FET (bajas frecuencias)</div>
+    \[
+    i_G = 0 \qquad i_D = g_m \cdot v_{GS} + g_d \cdot v_{DS} = g_m \cdot v_{GS} + \frac{v_{DS}}{r_d}
+    \]
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <tr><th>Parámetro</th><th>Símbolo</th><th>Expresión</th><th>Notas</th></tr>
+      <tr>
+        <td>Transconductancia</td><td><code>gm</code></td>
+        <td>\(g_m = \frac{-2I_{DSS}}{V_P}\left(1-\frac{V_{GSQ}}{V_P}\right)\) (JFET)</td>
+        <td>mA/V, depende del punto Q</td>
+      </tr>
+      <tr>
+        <td>Conductancia salida</td><td><code>gd = 1/rd</code></td>
+        <td>\(g_d = \eta \cdot g_m\) con \(\eta = I_{DQ}/I_{DSS}\)</td>
+        <td>Generalmente \(r_d \gg R_D\), se desprecia</td>
+      </tr>
+      <tr>
+        <td>Factor de amplificación</td><td>\(\mu\)</td>
+        <td>\(\mu = g_m \cdot r_d\)</td>
+        <td>Ganancia en circuito abierto</td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- CONFIGURACIÓN EC / FC -->
+  <h3 id="s-ec">Configuración Emisor Común (EC) y Fuente Común (FC)</h3>
+
+  <!-- Circuito EC con CE y CB -->
+  <div class="circuit-wrap">
+    <figure>
+      <svg class="ckt" width="400" height="240" viewBox="0 0 400 240">
+        <style>.w{stroke:#8b949e;stroke-width:1.5;fill:none}.lbl{fill:#e6edf3;font-size:11px;font-family:monospace;font-weight:600}.mu{fill:#8b949e;font-size:10px;font-family:monospace}</style>
+        <!-- VCC -->
+        <text x="200" y="10" class="lbl" text-anchor="middle" fill="#f85149">VCC</text>
+        <line x1="200" y1="12" x2="200" y2="30" class="w"/>
+        <!-- RC -->
+        <rect x="178" y="30" width="44" height="24" rx="3" fill="#21262d" stroke="#f85149" stroke-width="1.5"/>
+        <text x="200" y="46" class="lbl" text-anchor="middle" fill="#f85149">RC</text>
+        <line x1="200" y1="54" x2="200" y2="80" class="w"/>
+        <!-- BJT NPN -->
+        <circle cx="220" cy="105" r="22" class="w" stroke="#58a6ff"/>
+        <line x1="198" y1="105" x2="210" y2="105" class="w"/>
+        <line x1="210" y1="92" x2="210" y2="118" stroke="#58a6ff" stroke-width="2"/>
+        <line x1="210" y1="95" x2="200" y2="80" class="w" stroke="#58a6ff"/>
+        <line x1="210" y1="115" x2="200" y2="130" class="w" stroke="#58a6ff"/>
+        <polygon points="200,130 204,121 208,126" fill="#58a6ff"/>
+        <text x="245" y="108" class="lbl" fill="#58a6ff">NPN</text>
+        <!-- R1 -->
+        <line x1="120" y1="12" x2="200" y2="12" class="w"/>
+        <line x1="120" y1="12" x2="120" y2="44" class="w"/>
+        <rect x="100" y="44" width="40" height="22" rx="3" fill="#21262d" stroke="#d29922" stroke-width="1.5"/>
+        <text x="120" y="59" class="lbl" text-anchor="middle" fill="#d29922">R1</text>
+        <line x1="120" y1="66" x2="120" y2="105" class="w"/>
+        <!-- R2 -->
+        <line x1="120" y1="105" x2="198" y2="105" class="w"/>
+        <line x1="120" y1="105" x2="120" y2="135" class="w"/>
+        <rect x="100" y="135" width="40" height="22" rx="3" fill="#21262d" stroke="#d29922" stroke-width="1.5"/>
+        <text x="120" y="150" class="lbl" text-anchor="middle" fill="#d29922">R2</text>
+        <line x1="120" y1="157" x2="120" y2="185" class="w"/>
+        <line x1="113" y1="185" x2="127" y2="185" stroke="#8b949e" stroke-width="2"/>
+        <line x1="116" y1="189" x2="124" y2="189" stroke="#8b949e" stroke-width="1.5"/>
+        <!-- RE -->
+        <line x1="200" y1="130" x2="200" y2="148" class="w"/>
+        <rect x="180" y="148" width="40" height="22" rx="3" fill="#21262d" stroke="#3fb950" stroke-width="1.5"/>
+        <text x="200" y="163" class="lbl" text-anchor="middle" fill="#3fb950">RE</text>
+        <line x1="200" y1="170" x2="200" y2="185" class="w"/>
+        <line x1="193" y1="185" x2="207" y2="185" stroke="#8b949e" stroke-width="2"/>
+        <!-- CB capacitor entrada -->
+        <line x1="40" y1="105" x2="68" y2="105" class="w"/>
+        <line x1="71" y1="95" x2="71" y2="115" stroke="#39d0d8" stroke-width="2.5"/>
+        <line x1="76" y1="95" x2="76" y2="115" stroke="#39d0d8" stroke-width="2.5"/>
+        <line x1="76" y1="105" x2="100" y2="105" class="w"/>
+        <text x="70" y="88" class="mu" fill="#39d0d8">CB</text>
+        <text x="20" y="108" class="mu">vin</text>
+        <!-- CE capacitor emisor -->
+        <line x1="200" y1="159" x2="260" y2="159" class="w"/>
+        <line x1="263" y1="149" x2="263" y2="169" stroke="#39d0d8" stroke-width="2.5"/>
+        <line x1="268" y1="149" x2="268" y2="169" stroke="#39d0d8" stroke-width="2.5"/>
+        <line x1="268" y1="159" x2="268" y2="185" class="w"/>
+        <line x1="261" y1="185" x2="275" y2="185" stroke="#8b949e" stroke-width="2"/>
+        <text x="270" y="145" class="mu" fill="#39d0d8">CE</text>
+        <!-- RL salida -->
+        <line x1="200" y1="54" x2="320" y2="54" class="w"/>
+        <line x1="320" y1="54" x2="320" y2="75" class="w"/>
+        <rect x="300" y="75" width="40" height="22" rx="3" fill="#21262d" stroke="#3fb950" stroke-width="1.5"/>
+        <text x="320" y="90" class="lbl" text-anchor="middle" fill="#3fb950">RL</text>
+        <line x1="320" y1="97" x2="320" y2="185" class="w"/>
+        <line x1="193" y1="185" x2="330" y2="185" class="w"/>
+        <text x="330" y="75" class="mu">vout</text>
+      </svg>
+      <figcaption>Amplificador EC completo — R1/R2 divisor de base · CB acoplamiento · CE desacoplamiento emisor · RC · RL</figcaption>
+    </figure>
+  </div>
+
+  <div class="callout tip">
+    <span class="ico">✅</span>
+    <div>
+      <strong>Procedimiento análisis pequeña señal:</strong>
+      1) Abrir condensadores → 2) Cortocircuitar fuentes DC → 3) Reemplazar transistor por modelo → 4) Calcular Av, Ri, Ro.
+    </div>
+  </div>
+
+  <div class="formula-box">
+    <div class="label">EC — con condensador de emisor C_E puenteando R_E</div>
+    \[
+    A_v = \frac{v_o}{v_i} = -\frac{h_{fe}\cdot R_d}{h_{ie}} = -g_m \cdot R_d \qquad
+    R_i = R_1\|R_2\|h_{ie} \approx h_{ie} \qquad
+    R_o = R_C \| r_o \approx R_C
+    \]
+    <p style="font-size:.82rem;color:var(--muted);margin-top:.4rem;">donde \(R_d = R_C \| R_L\)</p>
+  </div>
+
+  <div class="formula-box">
+    <div class="label">EC — sin condensador de emisor (con R_E)</div>
+    \[
+    A_v = -\frac{h_{fe}\cdot R_d}{h_{ie} + (1+h_{fe})\cdot R_E} \approx -\frac{R_d}{R_E}
+    \qquad R_i = h_{ie} + (1+h_{fe})\cdot R_E
+    \]
+    <p style="font-size:.82rem;color:var(--muted);margin-top:.4rem;">La degeneración de emisor <em>reduce ganancia</em> pero <em>aumenta Ri</em> y mejora linealidad.</p>
+  </div>
+
+  <div class="formula-box">
+    <div class="label">FC (FET) — Fuente Común</div>
+    \[
+    A_v = -g_m \cdot (R_D \| r_d \| R_L) \approx -g_m \cdot R_d
+    \qquad R_i = R_G \quad R_o = R_D \| r_d \approx R_D
+    \]
+  </div>
+
+  <!-- CC / DC -->
+  <h3 id="s-cc">Configuración Colector Común (CC) – Seguidor de Emisor y Drenaje Común (DC)</h3>
+  <p>
+    También llamado <strong>seguidor de emisor</strong>. Ganancia de tensión ≈ 1, alta resistencia de entrada, baja de salida.
+    Ideal como etapa de adaptación de impedancias.
+  </p>
+
+  <div class="formula-box">
+    <div class="label">CC — Colector Común (seguidor de emisor)</div>
+    \[
+    A_v = \frac{(1+h_{fe})\cdot R_d}{h_{ie} + (1+h_{fe})\cdot R_d} \approx 1
+    \quad R_i = h_{ie} + (1+h_{fe})\cdot R_d \quad R_o = \frac{h_{ie} + R_B/h_{fe}}{1+h_{fe}} \approx \frac{1}{g_m}
+    \]
+    <p style="font-size:.82rem;color:var(--muted);margin-top:.4rem;">donde \(R_d = R_E \| R_L\) y \(R_B = R_1\|R_2\|R_s\)</p>
+  </div>
+
+  <div class="formula-box">
+    <div class="label">DC — Drenaje Común (seguidor de fuente)</div>
+    \[
+    A_v = \frac{g_m \cdot R_d}{1 + g_m \cdot R_d} \approx 1 \qquad
+    R_i = R_G \qquad R_o = \frac{1}{g_m} \| R_S
+    \]
+  </div>
+
+  <!-- BC / GC -->
+  <h3 id="s-bc">Configuración Base Común (BC) y Compuerta Común (GC)</h3>
+  <p>
+    Ganancia de tensión similar a EC pero <strong>sin inversión de fase</strong>.
+    Muy baja resistencia de entrada. Alta resistencia de salida. Usada en amplificadores de RF y cascode.
+  </p>
+
+  <div class="formula-box">
+    <div class="label">BC — Base Común</div>
+    \[
+    A_v = \frac{R_d}{h_{ib}} = g_m \cdot R_d \quad (\text{sin inversión})
+    \quad R_i = h_{ib} \approx \frac{1}{g_m} \quad R_o \approx r_o \cdot (1+h_{fe})
+    \]
+  </div>
+
+  <div class="formula-box">
+    <div class="label">GC — Compuerta Común</div>
+    \[
+    A_v = (1+\mu)\cdot\frac{R_d}{R_d + r_d} \approx g_m \cdot R_d
+    \quad R_i = \frac{R_d + r_d}{1+\mu} \approx \frac{1}{g_m}
+    \quad R_o = r_d + (1+\mu)\cdot R_S'
+    \]
+  </div>
+
+  <!-- TABLA COMPARATIVA -->
+  <h3 id="s-tabla-conf">Tabla Comparativa de Configuraciones</h3>
+
+  <div class="tbl-wrap">
+    <table>
+      <tr>
+        <th>Config.</th><th>\(A_v\)</th><th>Fase</th><th>\(R_i\)</th><th>\(R_o\)</th><th>Uso típico</th>
+      </tr>
+      <tr>
+        <td><strong>EC / FC</strong></td>
+        <td>Alto \((-g_m R_d)\)</td>
+        <td>180°</td>
+        <td>Media (hie)</td>
+        <td>Media (RC)</td>
+        <td>Etapa intermedia general</td>
+      </tr>
+      <tr>
+        <td><strong>CC / DC</strong></td>
+        <td>≈ 1</td>
+        <td>0°</td>
+        <td>Muy alta</td>
+        <td>Muy baja (1/gm)</td>
+        <td>Seguidor / adaptador Z</td>
+      </tr>
+      <tr>
+        <td><strong>BC / GC</strong></td>
+        <td>Alto \((g_m R_d)\)</td>
+        <td>0°</td>
+        <td>Muy baja (1/gm)</td>
+        <td>Muy alta</td>
+        <td>RF, cascode, aislación</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="callout info">
+    <span class="ico">📌</span>
+    <div>
+      <strong>Ganancia disponible fuente (\(A_{vs}\)):</strong> Cuando hay resistencia de fuente \(R_s\), la ganancia real cae por el divisor de entrada:
+      \[ A_{vs} = A_{v} \cdot \frac{R_i}{R_i + R_s} \]
+    </div>
+  </div>
+
+  <div class="callout warn">
+    <span class="ico">⚠️</span>
+    <div>
+      <strong>Degeneración de emisor/fuente sin desacoplar:</strong> Si \(R_E\) (o \(R_S\) en FET) no está puenteada por condensador:
+      la ganancia cae drásticamente, pero \(R_i\) aumenta y la linealidad mejora.
+      Relación de compromiso <strong>ganancia ↔ linealidad</strong>.
+    </div>
+  </div>
+</section>
+
+<hr>
+
+<!-- ═══════════════════════════════════════
+     🟢 VIERNES – SÁBADO: DIFERENCIAL
+═════════════════════════════════════════ -->
+<section class="day-section" id="s-diferencial">
+  <div class="day-banner dc">
+    <span class="icon">⚖️</span>
+    <div class="info">
+      <h2>Viernes – Sábado</h2>
+      <div class="subtitle">Amplificador Diferencial · CMRR · Fuentes de corriente activas</div>
+    </div>
+  </div>
+
+  <h3 id="s-diferencial">Amplificador Diferencial BJT</h3>
+  <p>
+    Par simétrico de transistores bipolares (T₁ y T₂) con emisores comunes.
+    Amplifica la <strong>diferencia</strong> de señales rechazando la <strong>señal común</strong> (ruido).
+  </p>
+
+  <div class="formula-box">
+    <div class="label">Descomposición de señales de entrada</div>
+    \[
+    v_d = v_1 - v_2 \quad\text{(señal diferencial)} \qquad v_c = \frac{v_1+v_2}{2} \quad\text{(señal de modo común)}
+    \]
+    \[
+    v_1 = v_c + \frac{v_d}{2} \qquad v_2 = v_c - \frac{v_d}{2}
+    \]
+  </div>
+
+  <div class="formula-box">
+    <div class="label">Ganancias y salida</div>
+    \[
+    A_{vd} = \frac{v_{od}}{v_d} \qquad A_{vc} = \frac{v_{oc}}{v_c} \qquad
+    v_o = A_{vd}\cdot v_d \cdot\left(1 + \frac{v_c/v_d}{\rho}\right)
+    \]
+  </div>
+
+  <div class="formula-box">
+    <div class="label">Ganancia diferencial (análisis pequeña señal)</div>
+    \[
+    A_{vd} = \frac{-R_C}{2\left[h_{ib} + R_B/h_{fe} + R_e\right]} = \frac{-g_m\cdot R_C}{2}
+    \]
+    <p style="font-size:.82rem;color:var(--muted);margin-top:.4rem;">Con \(R_e\) = resistencias de emisor individuales; \(R_B\) = resistencia de fuente dividida entre las dos ramas.</p>
+  </div>
+
+  <div class="cards">
+    <div class="card accent-g">
+      <h4>🔵 Resistencia de entrada diferencial</h4>
+      \[ R_{id} = 2\,(h_{ie} + h_{fe}\cdot R_e) \]
+      <p>Con \(R_e=0\): \(R_{id}=2\,h_{ie}\). La degeneración \(R_e\) eleva \(R_{id}\).</p>
+    </div>
+    <div class="card accent-b">
+      <h4>⭕ Resistencia de entrada modo común</h4>
+      \[ R_{ic} = h_{ie} + h_{fe}\,(R_e + 2R_{o3}) \approx 2\,h_{fe}\,R_{o3} \]
+      <p>Con fuente activa \(R_{o3}\) grande → \(R_{ic}\) de varios MΩ.</p>
+    </div>
+    <div class="card accent-y">
+      <h4>🔁 Salida diferencial doble</h4>
+      \[ A_{vdd} = \frac{v_{odd}}{v_d} = 2\,A_{vd} \]
+      <p>Con salida entre los dos colectores, el modo común se cancela perfectamente (simetría ideal).</p>
+    </div>
+  </div>
+
+  <!-- CMRR -->
+  <h3 id="s-cmrr">CMRR — Relación de Rechazo al Modo Común</h3>
+
+  <div class="formula-box">
+    <div class="label">Definición del CMRR</div>
+    \[
+    \rho = \frac{A_{vd}}{A_{vc}} \qquad \text{CMRR [dB]} = 20\log_{10}|\rho|
+    \]
+  </div>
+
+  <div class="formula-box">
+    <div class="label">Ganancia de modo común (con fuente de corriente Ro3)</div>
+    \[
+    A_{vc} = \frac{-R_C}{2\,R_{o3}} \qquad \Rightarrow \qquad
+    \rho = \frac{R_{o3}}{h_{ib} + R_B/h_{fe} + R_e}
+    \]
+  </div>
+
+  <div class="callout tip">
+    <span class="ico">✅</span>
+    <div>
+      <strong>Con fuente espejo como polarización:</strong> El CMRR solo depende de la tensión de Early \(V_A\) del transistor de la fuente (independiente de \(I_C\)):
+      \[ \rho \approx g_{m1-2}\cdot r_{o3} = 40\,I_{CQ1-2}\cdot\frac{V_A}{\eta\,I_{CQ3}} = 2000 \approx 66\,\text{dB} \]
+      Para transistores NPN integrados con \(V_A \approx 100\,\text{V}\).
+    </div>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <tr><th>Tipo de polarización</th><th>CMRR típico</th><th>Observación</th></tr>
+      <tr><td>Resistor pasivo \(R_{EE}\)</td><td>30–40 dB</td><td>\(R_{o3}\) baja → rechaza poco</td></tr>
+      <tr><td>Transistor T3 simple</td><td>50–60 dB</td><td>\(R_{o3}=r_{o3}\approx\) decenas de kΩ</td></tr>
+      <tr><td>Fuente espejo (NPN)</td><td>≈ 66 dB</td><td>Constante; depende solo de \(V_A\)</td></tr>
+      <tr><td>Fuente Widlar/Cascode</td><td>&gt; 80 dB</td><td>\(R_{o3}\) muy elevada</td></tr>
+    </table>
+  </div>
+
+  <!-- FUENTES DE CORRIENTE -->
+  <h3 id="s-fuentes">Fuentes de Corriente Activas</h3>
+  <p>
+    Reemplazan los resistores pasivos de polarización del par diferencial, entregando una corriente estable
+    con <strong>altísima resistencia de salida</strong>. Son fácilmente integrables.
+  </p>
+
+  <h3 id="s-espejo">Tipos de Fuentes de Corriente</h3>
+
+  <div class="cards">
+    <div class="card accent-b">
+      <h4>🪞 Fuente Espejo (Mirror)</h4>
+      \[ I_{C2} \approx I_R = \frac{V_{CC}-V_{BE}}{R} \]
+      <p>T1 funciona como diodo, T2 "replica" la corriente. Error por baja β:</p>
+      \[ I_{C2} = \frac{I_R}{1+2/h_{FE}} \]
+      <p><strong>Ro:</strong> \(r_{o2}\) (moderada)</p>
+    </div>
+    <div class="card accent-y">
+      <h4>🔩 Fuente Widlar</h4>
+      \[ V_T\ln\frac{I_{C1}}{I_{C2}} = I_{C2}\cdot R_{E2} \]
+      <p>Agrega \(R_{E2}\) en emisor de T2. Permite corrientes muy pequeñas sin R grandes. Alta \(R_o\):</p>
+      \[ R_{o2} = \frac{1}{h_{oe}}\left(1 + \frac{h_{fe}\cdot R_{E2}}{R_{E2}+h_{ie}}\right) \]
+    </div>
+    <div class="card accent-g">
+      <h4>🏔️ Fuente Cascode</h4>
+      <p>4 transistores en cascada. \(R_o\) muy elevada:</p>
+      \[ R_{o2} = r_{o2}(1+h_{fe2}) \]
+      <p>Error por baja β peor que espejo (\(\times 2\)). VCE1 cercano a saturación.</p>
+    </div>
+    <div class="card accent-p">
+      <h4>🔗 Fuente Wilson</h4>
+      <p>Corrige el error de la espejo por baja β:</p>
+      \[ I_{C2} = I_R\left(1-\frac{2}{h_{FE}^2+2h_{FE}+2}\right) \]
+      <p>\(R_{o2} \approx h_{fe}\cdot r_{o}/2\) (algo menor que Cascode).</p>
+    </div>
+  </div>
+
+  <div class="callout info">
+    <span class="ico">📊</span>
+    <div>
+      <strong>Regla práctica:</strong> Para la fuente espejo con transistores NPN integrados, la CMRR del diferencial queda fijada en ≈ 66 dB <em>independientemente de la corriente de polarización</em>. Para PNP integrado (menor \(V_A\)): ≈ 60 dB.
+    </div>
+  </div>
+
+  <!-- PROYECTO DIFERENCIAL CA3086 -->
+  <h3 id="s-proyecto-dif">🔧 Diseño: Diferencial con CA3086 (fuente espejo)</h3>
+
+  <div class="highlight">
+    <p><strong>Especificaciones:</strong> \(A_{vd} > 50\), \(\rho \geq 60\,\text{dB}\) (1000), \(R_B=100\,\Omega\), \(R_L=10\,\text{k}\Omega\), con aislación de CC.</p>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <tr><th>Paso</th><th>Ecuación</th><th>Resultado</th></tr>
+      <tr><td>Tensión alimentación</td><td>\(V_{CC}+0{,}6 < 0{,}7\cdot BV_{CE\,min}=10{,}5\,\text{V}\)</td><td>\(V_{CC}=V_{EE}=9\,\text{V}\)</td></tr>
+      <tr><td>CMRR = 66 dB (espejo NPN)</td><td>Ya satisfecho con fuente espejo</td><td>\(\rho \approx 2000 = 66\,\text{dB}\) ✓</td></tr>
+      <tr><td>Ganancia: \(A_{vd}>50\)</td><td>\(20\,I_{CQ}\cdot R_d > 50\) → \(I_{CQ}\cdot R_d > 2{,}5\)</td><td>Ecuación (A)</td></tr>
+      <tr><td>Condición Q</td><td>\(I_{CQ}\cdot R_C < V_{CC}+0{,}6-V_{CEQ}=6{,}6\,\text{V}\)</td><td>Ecuación (B)</td></tr>
+      <tr><td>División (B)/(A)</td><td>\(R_C = 2{,}64\,R_d\) con \(R_L=10\,\text{k}\Omega\) → \(R_C=16{,}4\,\text{k}\Omega\)</td><td>\(R_C = 15\,\text{k}\Omega\) comercial</td></tr>
+      <tr><td>Corriente de reposo</td><td>\(I_{CQ} > 2{,}5/R_d = 2{,}5/6000 = 0{,}42\,\text{mA}\)</td><td>\(I_{CQ}=0{,}5\,\text{mA}\)</td></tr>
+      <tr><td>Resistor fuente espejo</td><td>\(R=(V_{EE}-V_{BE})/I_{CQ3}=(9-0{,}6)/1\,\text{mA}\)</td><td>\(R=8{,}4\,\text{k}\Omega\approx8{,}2\,\text{k}\Omega\)</td></tr>
+      <tr><td>Verificación Avd</td><td>\(A_{vd}=20\cdot0{,}512\cdot6=61{,}4\)</td><td>\(A_{vd} \approx 61 > 50\) ✓</td></tr>
+    </table>
+  </div>
+
+  <!-- MÁXIMA EXCITACIÓN MODO COMÚN -->
+  <h3>Máxima Excitación de Modo Común</h3>
+
+  <div class="formula-box">
+    <div class="label">Límites de modo común (par diferencial NPN)</div>
+    \[
+    V_{M+} < V_{CT1-2} \quad\text{(evitar saturación del par)}
+    \qquad
+    V_{M-} < |V_{BT3}| - V_{BE} \quad\text{(evitar saturación de la fuente)}
+    \]
+  </div>
+</section>
+
+<hr>
+
+<!-- ═══════════════════════════════════════
+     🟣 DOMINGO: EJERCICIOS
+═════════════════════════════════════════ -->
+<section class="day-section" id="s-ejercicios">
+  <div class="day-banner dd">
+    <span class="icon">🏋️</span>
+    <div class="info">
+      <h2>Domingo — Práctica</h2>
+      <div class="subtitle">10 ejercicios con solución · Régimen límite · Pequeña señal · Diferencial</div>
+    </div>
+  </div>
+
+  <!-- EJ 1 -->
+  <div class="exercise">
+    <div class="exercise-header">
+      <div class="num">1</div>
+      <div class="title">Potencia disipada y temperatura de juntura (BJT NPN)</div>
+      <span class="difficulty d-easy">Fácil</span>
+    </div>
+    <div class="exercise-body">
+      <p>Un transistor NPN opera con \(I_{CQ}=10\,\text{mA}\) y \(V_{CEQ}=8\,\text{V}\). La resistencia térmica juntura–ambiente es \(\theta_{ja}=80\,°\text{C/W}\) y \(T_{amb}=25\,°C\).</p>
+      <p><strong>(a)</strong> ¿Cuánto disipa el transistor? <strong>(b)</strong> ¿Cuál es la temperatura de juntura? <strong>(c)</strong> Si \(T_{j\,max}=150\,°C\), ¿es seguro operar así?</p>
+      <details class="solution">
+        <summary>Ver solución completa</summary>
+        <div class="sol-body">
+          <p><strong>(a)</strong> Potencia disipada en reposo:</p>
+          \[ P_{dm} = V_{CEQ}\cdot I_{CQ} = 8\,\text{V}\times 10\,\text{mA} = 80\,\text{mW} \]
+          <p><strong>(b)</strong> Temperatura de juntura:</p>
+          \[ T_j = T_{amb} + P_d\cdot\theta_{ja} = 25 + 0{,}08\times 80 = 25 + 6{,}4 = 31{,}4\,°C \]
+          <p><strong>(c)</strong> Como \(T_j = 31{,}4\,°C \ll 150\,°C\), <strong>la operación es completamente segura</strong>. La potencia máxima permitida sería:</p>
+          \[ P_{d\,max} = \frac{T_{j\,max}-T_{amb}}{\theta_{ja}} = \frac{150-25}{80} = 1{,}5625\,\text{W} \]
+          <p>El transistor solo disipa 80 mW de los 1562,5 mW máximos → factor de seguridad = 19,5×.</p>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <!-- EJ 2 -->
+  <div class="exercise">
+    <div class="exercise-header">
+      <div class="num">2</div>
+      <div class="title">¿Es necesario un disipador? (MOSFET)</div>
+      <span class="difficulty d-medium">Medio</span>
+    </div>
+    <div class="exercise-body">
+      <p>Un MOSFET opera con \(I_{DQ}=200\,\text{mA}\) y \(V_{DSQ}=12\,\text{V}\). Datos: \(T_{j\,max}=150\,°C\), \(T_{amb}=40\,°C\), \(\theta_{jc}=8\,°\text{C/W}\), \(\theta_{cd}=2\,°\text{C/W}\). El encapsulado al aire libre tiene \(\theta_{ja\,enc}=80\,°\text{C/W}\).</p>
+      <p>Determinar si se necesita disipador y, en caso afirmativo, calcular el \(\theta_{da}\) máximo requerido.</p>
+      <details class="solution">
+        <summary>Ver solución completa</summary>
+        <div class="sol-body">
+          <p><strong>Paso 1:</strong> Potencia disipada:</p>
+          \[ P_{dm} = 0{,}2\times 12 = 2{,}4\,\text{W} \]
+          <p><strong>Paso 2:</strong> \(\theta_{ja}\) requerido:</p>
+          \[ \theta_{ja\,req} = \frac{150-40}{2{,}4} = \frac{110}{2{,}4} = 45{,}8\,°\text{C/W} \]
+          <p><strong>Paso 3:</strong> Comparar con encapsulado:</p>
+          <p>El encapsulado al aire libre tiene \(\theta_{ja\,enc}=80\,°\text{C/W} > 45{,}8\,°\text{C/W}\) → <strong>¡Se necesita disipador!</strong></p>
+          <p><strong>Paso 4:</strong> \(\theta_{da}\) máximo del disipador:</p>
+          \[ \theta_{ja} = \theta_{jc}+\theta_{cd}+\theta_{da} \leq 45{,}8 \]
+          \[ \theta_{da} \leq 45{,}8 - 8 - 2 = 35{,}8\,°\text{C/W} \]
+          <p>El disipador debe tener <strong>resistencia térmica ≤ 35,8 °C/W</strong>.</p>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <!-- EJ 3 -->
+  <div class="exercise">
+    <div class="exercise-header">
+      <div class="num">3</div>
+      <div class="title">Excursión dinámica máxima y rendimiento</div>
+      <span class="difficulty d-medium">Medio</span>
+    </div>
+    <div class="exercise-body">
+      <p>Un amplificador FET clase A opera con \(I_{DQ}=5\,\text{mA}\), \(V_{DSQ}=10\,\text{V}\), \(R_D=1{,}5\,\text{k}\Omega\), \(R_L=3\,\text{k}\Omega\), \(V_{DD}=25\,\text{V}\).</p>
+      <p><strong>(a)</strong> Calcular la excursión simétrica máxima \(V_{ds\,max}\). <strong>(b)</strong> Potencia de señal \(P_s\). <strong>(c)</strong> Rendimiento \(\eta\).</p>
+      <details class="solution">
+        <summary>Ver solución completa</summary>
+        <div class="sol-body">
+          <p><strong>(a)</strong> Resistencia de carga dinámica:</p>
+          \[ R_d = R_D\|R_L = \frac{1{,}5\times 3}{1{,}5+3} = 1\,\text{k}\Omega \]
+          <p>Excursión máxima hacia el corte:</p>
+          \[ V_{ds\,max} = I_{DQ}\cdot R_d = 5\times 10^{-3}\times 1000 = 5\,\text{V} \]
+          <p>Verificar que \(V_{DSQ} - V_{ds\,max} > 0\): \(10-5=5\,\text{V} > 0\) ✓ (punto M válido)</p>
+          <p><strong>(b)</strong> Potencia de señal de salida (a \(R_L\)):</p>
+          \[ P_s = \frac{V_{ds\,max}\cdot I_{d\,max}}{2} = \frac{V_{ds\,max}^2}{2R_d} = \frac{25}{2000} = 12{,}5\,\text{mW} \]
+          <p><strong>(c)</strong> Potencia entregada por la fuente:</p>
+          \[ P_{CC} = V_{DD}\cdot I_{DQ} = 25\times 5\times 10^{-3} = 125\,\text{mW} \]
+          \[ \eta = \frac{P_s}{P_{CC}}\times 100 = \frac{12{,}5}{125}\times 100 = 10\,\% \]
+          <p>Rendimiento del 10%, típico de clase A.</p>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <!-- EJ 4 -->
+  <div class="exercise">
+    <div class="exercise-header">
+      <div class="num">4</div>
+      <div class="title">Parámetros h del BJT a partir del punto de polarización</div>
+      <span class="difficulty d-easy">Fácil</span>
+    </div>
+    <div class="exercise-body">
+      <p>Un transistor NPN tiene \(h_{fe}=150\) y opera con \(I_{CQ}=2\,\text{mA}\). Calcular: \(g_m\), \(h_{ie}\), \(h_{ib}\), \(r_o\) (con \(V_A=80\,\text{V}\)).</p>
+      <details class="solution">
+        <summary>Ver solución completa</summary>
+        <div class="sol-body">
+          <p><strong>Transconductancia:</strong></p>
+          \[ g_m = 40\,I_{CQ} = 40\times 2\times 10^{-3} = 80\,\text{mA/V} \]
+          <p><strong>Resistencia de entrada en EC:</strong></p>
+          \[ h_{ie} = \frac{h_{fe}}{g_m} = \frac{150}{80\times 10^{-3}} = 1875\,\Omega \approx 1{,}875\,\text{k}\Omega \]
+          <p><strong>En base común:</strong></p>
+          \[ h_{ib} = \frac{h_{ie}}{1+h_{fe}} = \frac{1875}{151} = 12{,}4\,\Omega \approx \frac{1}{g_m} = 12{,}5\,\Omega \]
+          <p><strong>Resistencia de salida (efecto Early):</strong></p>
+          \[ r_o = \frac{V_A}{I_{CQ}} = \frac{80}{2\times 10^{-3}} = 40\,\text{k}\Omega \]
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <!-- EJ 5 -->
+  <div class="exercise">
+    <div class="exercise-header">
+      <div class="num">5</div>
+      <div class="title">Análisis completo de etapa EC con carga</div>
+      <span class="difficulty d-medium">Medio</span>
+    </div>
+    <div class="exercise-body">
+      <p>Amplificador en emisor común con \(R_C=2{,}2\,\text{k}\Omega\), \(R_L=4{,}7\,\text{k}\Omega\), \(I_{CQ}=1\,\text{mA}\), \(h_{fe}=200\), condensador de emisor presente, \(R_1\|R_2=10\,\text{k}\Omega\).</p>
+      <p>Calcular: \(A_v\), \(R_i\), \(R_o\), \(A_{vs}\) con \(R_s=600\,\Omega\).</p>
+      <details class="solution">
+        <summary>Ver solución completa</summary>
+        <div class="sol-body">
+          <p><strong>Parámetros h:</strong></p>
+          \[ g_m = 40\times 1\,\text{mA} = 40\,\text{mA/V} \qquad h_{ie} = \frac{200}{0{,}04} = 5\,\text{k}\Omega \]
+          <p><strong>Resistencia de carga dinámica:</strong></p>
+          \[ R_d = R_C\|R_L = \frac{2{,}2\times 4{,}7}{2{,}2+4{,}7} = \frac{10{,}34}{6{,}9} = 1{,}499\,\text{k}\Omega \approx 1{,}5\,\text{k}\Omega \]
+          <p><strong>Ganancia de tensión (con \(C_E\)):</strong></p>
+          \[ A_v = -g_m\cdot R_d = -40\times 10^{-3}\times 1500 = -60\,\text{V/V} \]
+          <p><strong>Resistencia de entrada:</strong></p>
+          \[ R_i = R_1\|R_2\|h_{ie} = 10\,\text{k}\Omega\|5\,\text{k}\Omega = \frac{10\times 5}{15} = 3{,}33\,\text{k}\Omega \]
+          <p><strong>Resistencia de salida:</strong></p>
+          \[ R_o = R_C = 2{,}2\,\text{k}\Omega \]
+          <p><strong>Ganancia disponible fuente:</strong></p>
+          \[ A_{vs} = A_v\cdot\frac{R_i}{R_i+R_s} = -60\times\frac{3330}{3330+600} = -60\times 0{,}848 = -50{,}9\,\text{V/V} \]
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <!-- EJ 6 -->
+  <div class="exercise">
+    <div class="exercise-header">
+      <div class="num">6</div>
+      <div class="title">Seguidor de emisor (Colector Común) – Adaptación de impedancias</div>
+      <span class="difficulty d-easy">Fácil</span>
+    </div>
+    <div class="exercise-body">
+      <p>Etapa CC con \(R_E=1\,\text{k}\Omega\), \(R_L=100\,\Omega\), \(I_{CQ}=5\,\text{mA}\), \(h_{fe}=100\), \(R_B=R_1\|R_2=22\,\text{k}\Omega\), \(R_s=1\,\text{k}\Omega\).</p>
+      <p>Calcular \(A_v\), \(R_i\), \(R_o\).</p>
+      <details class="solution">
+        <summary>Ver solución completa</summary>
+        <div class="sol-body">
+          <p><strong>Parámetros:</strong></p>
+          \[ g_m = 40\times 5\,\text{mA} = 200\,\text{mA/V} \qquad h_{ie} = \frac{100}{0{,}2} = 500\,\Omega \]
+          <p><strong>Carga dinámica:</strong></p>
+          \[ R_d = R_E\|R_L = \frac{1000\times 100}{1100} = 90{,}9\,\Omega \]
+          <p><strong>Ganancia:</strong></p>
+          \[ A_v = \frac{(1+h_{fe})\,R_d}{h_{ie}+(1+h_{fe})\,R_d} = \frac{101\times 90{,}9}{500+101\times 90{,}9} = \frac{9181}{9681} = 0{,}948 \approx 1 \]
+          <p><strong>Resistencia de entrada:</strong></p>
+          \[ R_i = R_B\|\left[h_{ie}+(1+h_{fe})\,R_d\right] = 22000\|9681 = 6{,}6\,\text{k}\Omega \]
+          <p><strong>Resistencia de salida:</strong></p>
+          \[ R_o = R_E\left\|\frac{h_{ie}+R_B\|R_s}{1+h_{fe}} = 1000\left\|\frac{500+22000\|1000}{101} = 1000\|14{,}3 \approx 14\,\Omega \right.\right. \]
+          <p>Observar: \(R_i=6{,}6\,\text{k}\Omega\) y \(R_o\approx 14\,\Omega\) → excelente adaptador de impedancias para cargar un altavoz o sensor de baja impedancia.</p>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <!-- EJ 7 -->
+  <div class="exercise">
+    <div class="exercise-header">
+      <div class="num">7</div>
+      <div class="title">Análisis de amplificador diferencial – Parámetros Avd y CMRR</div>
+      <span class="difficulty d-medium">Medio</span>
+    </div>
+    <div class="exercise-body">
+      <p>Par diferencial BJT NPN con: \(I_{CQ1-2}=0{,}5\,\text{mA}\), \(R_C=10\,\text{k}\Omega\), \(h_{fe}=100\), \(R_{o3}=200\,\text{k}\Omega\) (fuente de corriente T3), \(R_B=0\), \(R_e=0\).</p>
+      <p><strong>(a)</strong> \(A_{vd}\). <strong>(b)</strong> \(A_{vc}\). <strong>(c)</strong> CMRR en dB.</p>
+      <details class="solution">
+        <summary>Ver solución completa</summary>
+        <div class="sol-body">
+          <p><strong>Parámetros:</strong></p>
+          \[ g_m = 40\times 0{,}5\times 10^{-3} = 20\,\text{mA/V} \qquad h_{ib} = \frac{1}{g_m} = 50\,\Omega \]
+          <p><strong>(a) Ganancia diferencial:</strong></p>
+          \[ A_{vd} = \frac{-R_C}{2\,h_{ib}} = \frac{-10000}{2\times 50} = -100\,\text{V/V} \]
+          <p><strong>(b) Ganancia modo común:</strong></p>
+          \[ A_{vc} = \frac{-R_C}{2\,R_{o3}} = \frac{-10000}{2\times 200000} = -0{,}025\,\text{V/V} \]
+          <p><strong>(c) CMRR:</strong></p>
+          \[ \rho = \frac{|A_{vd}|}{|A_{vc}|} = \frac{100}{0{,}025} = 4000 \]
+          \[ \text{CMRR} = 20\log_{10}(4000) = 20\times 3{,}602 = 72\,\text{dB} \]
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <!-- EJ 8 -->
+  <div class="exercise">
+    <div class="exercise-header">
+      <div class="num">8</div>
+      <div class="title">Fuente de corriente espejo – Cálculo de corriente y Ro</div>
+      <span class="difficulty d-medium">Medio</span>
+    </div>
+    <div class="exercise-body">
+      <p>Fuente espejo básica con \(V_{CC}=12\,\text{V}\), \(R=47\,\text{k}\Omega\), transistores con \(h_{FE}=100\), \(V_{BE}=0{,}6\,\text{V}\), \(V_A=80\,\text{V}\).</p>
+      <p><strong>(a)</strong> Corriente de utilización \(I_{C2}\). <strong>(b)</strong> Error relativo por baja β. <strong>(c)</strong> Resistencia de salida \(R_{o2}\) si \(V_{CE2}=5\,\text{V}\).</p>
+      <details class="solution">
+        <summary>Ver solución completa</summary>
+        <div class="sol-body">
+          <p><strong>(a)</strong> Primera aproximación:</p>
+          \[ I_R = \frac{V_{CC}-V_{BE}}{R} = \frac{12-0{,}6}{47000} = \frac{11{,}4}{47000} = 0{,}2426\,\text{mA} \]
+          <p>Con simetría perfecta: \(I_{C2} \approx I_R = 0{,}2426\,\text{mA} \approx 243\,\mu\text{A}\)</p>
+          <p><strong>(b)</strong> Error por baja β:</p>
+          \[ I_{C2} = \frac{I_R}{1+2/h_{FE}} = \frac{243}{1+0{,}02} = 238{,}2\,\mu\text{A} \]
+          <p>Error = \(2/h_{FE} = 2\% \) (despreciable con \(h_{FE}=100\))</p>
+          <p><strong>(c)</strong> Resistencia de salida:</p>
+          \[ r_{o2} = \frac{V_A}{I_{C2}} = \frac{80}{238\times 10^{-6}} = 336\,\text{k}\Omega \]
+          <p>La resistencia de salida de la fuente espejo es la propia \(r_o\) del transistor (\(\approx 336\,\text{k}\Omega\)).</p>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <!-- EJ 9 -->
+  <div class="exercise">
+    <div class="exercise-header">
+      <div class="num">9</div>
+      <div class="title">Comparación EC con y sin degeneración de emisor</div>
+      <span class="difficulty d-hard">Difícil</span>
+    </div>
+    <div class="exercise-body">
+      <p>Etapa EC: \(I_{CQ}=2\,\text{mA}\), \(h_{fe}=200\), \(R_C=3{,}3\,\text{k}\Omega\), \(R_L=3{,}3\,\text{k}\Omega\), \(R_E=330\,\Omega\), \(R_1\|R_2=15\,\text{k}\Omega\), \(R_s=500\,\Omega\).</p>
+      <p>Calcular \(A_{vs}\), \(R_i\) y \(R_o\) en dos casos: <strong>(a)</strong> con condensador \(C_E\) (desacopla \(R_E\)); <strong>(b)</strong> sin \(C_E\). Comparar.</p>
+      <details class="solution">
+        <summary>Ver solución completa</summary>
+        <div class="sol-body">
+          <p><strong>Parámetros comunes:</strong></p>
+          \[ g_m = 80\,\text{mA/V} \quad h_{ie} = \frac{200}{0{,}08} = 2{,}5\,\text{k}\Omega \quad R_d = 3{,}3\|3{,}3 = 1{,}65\,\text{k}\Omega \]
+          <p><strong>(a) Con \(C_E\) (RE desacoplada):</strong></p>
+          \[ A_v = -g_m R_d = -0{,}08\times 1650 = -132\,\text{V/V} \]
+          \[ R_i = 15\,\text{k}\Omega\|2{,}5\,\text{k}\Omega = 2{,}14\,\text{k}\Omega \]
+          \[ A_{vs} = -132\times\frac{2140}{2140+500} = -132\times 0{,}811 = -107\,\text{V/V} \]
+          <p><strong>(b) Sin \(C_E\) (RE presente en AC):</strong></p>
+          \[ A_v = \frac{-h_{fe} R_d}{h_{ie}+(1+h_{fe})R_E} = \frac{-200\times 1650}{2500+201\times 330} = \frac{-330000}{2500+66330} = \frac{-330000}{68830} = -4{,}79\,\text{V/V} \]
+          \[ R_i^{(b)} = 15\,\text{k}\Omega\|\left[h_{ie}+(1+h_{fe})R_E\right] = 15\,\text{k}\Omega\|68{,}83\,\text{k}\Omega = 12{,}5\,\text{k}\Omega \]
+          \[ A_{vs}^{(b)} = -4{,}79\times\frac{12500}{12500+500} = -4{,}79\times 0{,}962 = -4{,}61\,\text{V/V} \]
+          <p><strong>Comparación:</strong></p>
+          <div class="tbl-wrap">
+            <table>
+              <tr><th></th><th>Con \(C_E\)</th><th>Sin \(C_E\)</th></tr>
+              <tr><td>\(A_{vs}\)</td><td>-107 V/V</td><td>-4,61 V/V → 23× menor</td></tr>
+              <tr><td>\(R_i\)</td><td>2,14 kΩ</td><td>12,5 kΩ → 5,8× mayor</td></tr>
+            </table>
+          </div>
+          <p>Sin \(C_E\): la ganancia cae drásticamente pero la resistencia de entrada se multiplica. Compromiso ganancia–linealidad.</p>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <!-- EJ 10 -->
+  <div class="exercise">
+    <div class="exercise-header">
+      <div class="num">10</div>
+      <div class="title">Etapa cascada EC–CC: diseño y verificación</div>
+      <span class="difficulty d-hard">Difícil</span>
+    </div>
+    <div class="exercise-body">
+      <p>Diseñar un amplificador EC–CC con \(V_{CC}=12\,\text{V}\), \(R_{in}>2\,\text{k}\Omega\), \(R_{out}<50\,\Omega\), \(|A_V|=100\,\text{V/V}\). Datos: \(h_{fe}=\beta=150\), \(V_T=25\,\text{mV}\).</p>
+      <p>Determinar las corrientes de polarización para ambas etapas y verificar los parámetros. (Análisis conceptual con valores típicos.)</p>
+      <details class="solution">
+        <summary>Ver solución completa</summary>
+        <div class="sol-body">
+          <p><strong>Estrategia:</strong> EC da la ganancia, CC adapta la salida a baja impedancia.</p>
+          <p><strong>Etapa CC (salida):</strong> \(R_{out} = 1/g_{m2} < 50\,\Omega\)</p>
+          \[ g_{m2} > \frac{1}{50} = 20\,\text{mA/V} \quad\Rightarrow\quad I_{CQ2} = \frac{g_{m2}}{40} > 0{,}5\,\text{mA} \]
+          <p>Adoptamos \(I_{CQ2} = 1\,\text{mA}\) → \(g_{m2}=40\,\text{mA/V}\) → \(R_{out}=1/g_{m2}=25\,\Omega\) ✓</p>
+          <p><strong>Etapa EC (entrada y ganancia):</strong> \(R_{in} > 2\,\text{k}\Omega\)</p>
+          \[ R_{in} \approx h_{ie1} = \frac{h_{fe}}{g_{m1}} = \frac{h_{fe}\cdot V_T}{I_{CQ1}} > 2\,\text{k}\Omega \]
+          \[ I_{CQ1} < \frac{150\times 25\,\text{mV}}{2000} = \frac{3{,}75\,\text{V}}{2000} = 1{,}875\,\text{mA} \]
+          <p>Adoptamos \(I_{CQ1}=1\,\text{mA}\) → \(h_{ie1}=3{,}75\,\text{k}\Omega > 2\,\text{k}\Omega\) ✓</p>
+          <p><strong>Verificación ganancia:</strong></p>
+          \[ |A_V| = g_{m1}\cdot R_C = 40\times 10^{-3}\times R_C = 100 \quad\Rightarrow\quad R_C = 2{,}5\,\text{k}\Omega \]
+          <p>Con \(V_{CC}=12\,\text{V}\) y punto de trabajo en \(V_{CEQ1}\approx V_{CC}/2=6\,\text{V}\):</p>
+          \[ R_C = \frac{V_{CC}-V_{CEQ1}}{I_{CQ1}} = \frac{6}{1\,\text{mA}} = 6\,\text{k}\Omega \]
+          <p>Para mantener \(A_V=100\) necesitamos \(R_C=2{,}5\,\text{k}\Omega\) o ajustar \(I_{CQ1}=2{,}4\,\text{mA}\) con \(V_{CEQ1}\) reajustado.</p>
+          <p><strong>Resumen parámetros logrados:</strong></p>
+          <div class="tbl-wrap">
+            <table>
+              <tr><th>Parámetro</th><th>Requerido</th><th>Obtenido</th><th>OK?</th></tr>
+              <tr><td>\(R_{in}\)</td><td>>2 kΩ</td><td>3,75 kΩ</td><td>✅</td></tr>
+              <tr><td>\(R_{out}\)</td><td><50 Ω</td><td>25 Ω</td><td>✅</td></tr>
+              <tr><td>\(|A_V|\)</td><td>=100</td><td>100 (con \(R_C\) ajustado)</td><td>✅</td></tr>
+            </table>
+          </div>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <!-- FORMULARIO RÁPIDO -->
+  <h3>📋 Formulario Rápido – Semana 2</h3>
+  <div class="cards">
+    <div class="card accent-r">
+      <h4>🌡️ Térmico</h4>
+      <ul>
+        <li>\(P_{dm}=V_{DSQ}I_{DQ}\)</li>
+        <li>\(\theta_{ja}=\theta_{jc}+\theta_{cd}+\theta_{da}\)</li>
+        <li>\(P_{d\,max}=(T_{j\,max}-T_{amb})/\theta_{ja}\)</li>
+        <li>\(V_{ds\,max}=I_{DQ}R_d\)</li>
+        <li>\(\eta=P_s/P_{CC}\cdot 100\%\)</li>
+      </ul>
+    </div>
+    <div class="card accent-y">
+      <h4>📐 Parámetros h BJT</h4>
+      <ul>
+        <li>\(g_m=40\,I_{CQ}\)</li>
+        <li>\(h_{ie}=h_{fe}/g_m\)</li>
+        <li>\(h_{ib}=h_{ie}/(1+h_{fe})\approx 1/g_m\)</li>
+        <li>\(r_o=V_A/I_{CQ}=1/h_{oe}\)</li>
+      </ul>
+    </div>
+    <div class="card accent-b">
+      <h4>⚡ EC y FC</h4>
+      <ul>
+        <li>\(A_v=-g_m R_d\)</li>
+        <li>\(R_i=R_1\|R_2\|h_{ie}\)</li>
+        <li>\(R_o\approx R_C\)</li>
+        <li>Con \(R_E\): \(A_v\approx -R_d/R_E\)</li>
+      </ul>
+    </div>
+    <div class="card accent-g">
+      <h4>🔄 CC y DC</h4>
+      <ul>
+        <li>\(A_v\approx 1\)</li>
+        <li>\(R_i=h_{ie}+(1+h_{fe})R_d\)</li>
+        <li>\(R_o\approx 1/g_m\)</li>
+        <li>Seguidor, adaptador Z</li>
+      </ul>
+    </div>
+    <div class="card accent-p">
+      <h4>⚖️ Diferencial</h4>
+      <ul>
+        <li>\(v_d=v_1-v_2\), \(v_c=(v_1+v_2)/2\)</li>
+        <li>\(A_{vd}=-g_m R_C/2\)</li>
+        <li>\(A_{vc}=-R_C/(2R_{o3})\)</li>
+        <li>\(\rho=A_{vd}/A_{vc}\)</li>
+        <li>Espejo NPN: \(\rho\approx 66\,\text{dB}\)</li>
+      </ul>
+    </div>
+    <div class="card accent-c">
+      <h4>🪞 Fuentes de corriente</h4>
+      <ul>
+        <li>Espejo: \(I_{C2}\approx (V_{CC}-V_{BE})/R\)</li>
+        <li>Widlar: \(V_T\ln(I_{C1}/I_{C2})=I_{C2}R_{E2}\)</li>
+        <li>Cascode: \(R_o=r_o(1+h_{fe})\)</li>
+        <li>Wilson: error \(\propto 1/h_{FE}^2\)</li>
+      </ul>
+    </div>
+  </div>
+
+</section>
+
+</main>
+
+<!-- SCROLL SPY -->
+<script>
+(function(){
+  const links = document.querySelectorAll('nav#sidebar a');
+  const sections = [];
+  links.forEach(a => {
+    const id = a.getAttribute('href').replace('#','');
+    const el = document.getElementById(id);
+    if(el) sections.push({id, el, a});
+  });
+  function update(){
+    const y = window.scrollY + 120;
+  // ── CHECKLIST ──
+  const CL_KEY = 'ea1_s2_cl';
+  function clLoad(){
+    const d=JSON.parse(localStorage.getItem(CL_KEY)||'{}');
+    document.querySelectorAll('#cl-grid input[type=checkbox]').forEach(cb=>{
+      cb.checked=!!d[cb.dataset.key];
+      cb.closest('.cl-item').classList.toggle('done',cb.checked);
+    });
+    clUpdate();
+  }
+  function clSave(){
+    const d={};
+    document.querySelectorAll('#cl-grid input[type=checkbox]').forEach(cb=>{
+      d[cb.dataset.key]=cb.checked;
+      cb.closest('.cl-item').classList.toggle('done',cb.checked);
+    });
+    localStorage.setItem(CL_KEY,JSON.stringify(d));
+    clUpdate();
+  }
+  function clUpdate(){
+    const cbs=[...document.querySelectorAll('#cl-grid input[type=checkbox]')];
+    const done=cbs.filter(c=>c.checked).length;
+    const total=cbs.length;
+    document.getElementById('cl-bar').style.width=(total?done/total*100:0)+'%';
+    document.getElementById('cl-pct').textContent=done+' / '+total+' completados';
+    clGlobal();
+  }
+  function clGlobal(){
+    const cfg=[{key:'ea1_s1_cl',total:13},{key:'ea1_s2_cl',total:13},{key:'ea1_s3_cl',total:14},{key:'ea1_s4_cl',total:16}];
+    let done=0,total=0;
+    cfg.forEach(c=>{const d=JSON.parse(localStorage.getItem(c.key)||'{}');done+=Object.values(d).filter(v=>v).length;total+=c.total;});
+    const pct=Math.round(done/total*100);
+    document.getElementById('cl-bar-global').style.width=pct+'%';
+    document.getElementById('cl-pct-global').textContent=done+' / '+total+' completados — '+pct+'%';
+  }
+  function clToggle(){
+    const b=document.getElementById('cl-body');
+    const btn=document.getElementById('cl-btn');
+    b.style.display=b.style.display==='none'?'block':'none';
+    btn.classList.toggle('open',b.style.display!=='none');
+  }
+  clLoad();
+
+  // ── MOBILE SIDEBAR ──
+  function toggleSidebar(){
+    const s=document.getElementById('sidebar');
+    const o=document.getElementById('overlay');
+    const open=s.classList.toggle('open');
+    o.classList.toggle('open',open);
+    document.body.style.overflow=open?'hidden':'';
+  }
+  function closeSidebar(){
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('overlay').classList.remove('open');
+    document.body.style.overflow='';
+  }
+  document.querySelectorAll('#sidebar a').forEach(a=>{
+    a.addEventListener('click',()=>{ if(window.innerWidth<=768) closeSidebar(); });
+  });
+
+    let active = null;
+    sections.forEach(s => {
+      if(s.el.getBoundingClientRect().top + window.scrollY - 120 <= y) active = s;
+    });
+    links.forEach(a => a.classList.remove('active'));
+    if(active) active.a.classList.add('active');
+  }
+  window.addEventListener('scroll', update, {passive:true});
+  update();
+})();
+</script>
+
+</body>
+</html>

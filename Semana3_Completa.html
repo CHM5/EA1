@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EA1 – Semana 3 | Carga Activa · Fuentes de Corriente · LM741 · Fuentes de Alimentación</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']], tags:'ams' },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<style>
+:root{
+  --bg:#0d1117; --s1:#161b22; --s2:#21262d; --border:#30363d;
+  --text:#e6edf3; --muted:#8b949e; --link:#58a6ff;
+  --day-a:#f85149; --day-b:#d29922; --day-c:#3fb950; --day-d:#bc8cff;
+  --red:#f85149; --yellow:#d29922; --green:#3fb950; --purple:#bc8cff;
+  --cyan:#39d0d8; --orange:#f0883e;
+  --sidebar-w:260px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;font-size:15px;line-height:1.65}
+a{color:var(--link);text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* ── SIDEBAR ────────────────────────────────────────── */
+#sidebar{
+  position:fixed;top:0;left:0;width:var(--sidebar-w);height:100vh;
+  background:var(--s1);border-right:1px solid var(--border);
+  overflow-y:auto;padding:20px 0;z-index:100;
+}
+#sidebar h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;
+  color:var(--muted);padding:0 18px 10px;border-bottom:1px solid var(--border);margin-bottom:10px}
+.nav-section{padding:6px 18px;font-size:12px;font-weight:600;
+  text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-top:6px}
+.nav-link{display:block;padding:5px 18px;font-size:13px;color:var(--muted);
+  border-left:3px solid transparent;transition:.15s}
+.nav-link:hover,.nav-link.active{color:var(--text);background:var(--s2);text-decoration:none}
+.nav-link.day-a{border-left-color:var(--day-a)}
+.nav-link.day-b{border-left-color:var(--day-b)}
+.nav-link.day-c{border-left-color:var(--day-c)}
+.nav-link.day-d{border-left-color:var(--day-d)}
+
+/* ── MAIN ───────────────────────────────────────────── */
+#main{margin-left:var(--sidebar-w);padding:40px 48px;max-width:1100px}
+h1{font-size:2rem;font-weight:700;margin-bottom:6px}
+.subtitle{color:var(--muted);font-size:1rem;margin-bottom:36px}
+
+/* ── DAY BANNER ─────────────────────────────────────── */
+.day-banner{
+  border-left:5px solid; border-radius:6px;
+  padding:18px 24px;margin:48px 0 20px;
+  background:var(--s1);
+}
+.day-banner h2{font-size:1.35rem;margin-bottom:4px}
+.day-banner .day-label{font-size:.82rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;opacity:.7}
+.banner-a{border-color:var(--day-a)} .banner-a h2{color:var(--day-a)}
+.banner-b{border-color:var(--day-b)} .banner-b h2{color:var(--day-b)}
+.banner-c{border-color:var(--day-c)} .banner-c h2{color:var(--day-c)}
+.banner-d{border-color:var(--day-d)} .banner-d h2{color:var(--day-d)}
+
+/* ── CARDS ──────────────────────────────────────────── */
+.card{background:var(--s1);border:1px solid var(--border);border-radius:8px;
+  padding:22px 26px;margin-bottom:18px}
+.card h3{font-size:1.05rem;margin-bottom:12px;color:var(--cyan)}
+.card h4{font-size:.92rem;margin:14px 0 6px;color:var(--orange)}
+
+/* ── FORMULA BOX ─────────────────────────────────────  */
+.formula-box{background:#0d1117;border:1px solid var(--border);border-radius:6px;
+  padding:16px 20px;margin:12px 0;overflow-x:auto;font-size:.95rem}
+.formula-box.highlight{border-color:var(--cyan);background:#0f1c24}
+.formula-box.green{border-color:var(--green);background:#0d1a11}
+.formula-box.yellow{border-color:var(--yellow);background:#1a1600}
+.formula-box.red{border-color:var(--red);background:#1a0d0d}
+.formula-box.purple{border-color:var(--purple);background:#160d1a}
+
+/* ── CALLOUT ─────────────────────────────────────────  */
+.callout{border-radius:6px;padding:12px 16px;margin:12px 0;font-size:.9rem;border-left:4px solid}
+.callout.info{background:#102030;border-color:var(--link);color:#b3d9ff}
+.callout.warn{background:#1a1200;border-color:var(--yellow);color:#ffe066}
+.callout.tip{background:#0d1a10;border-color:var(--green);color:#b3ffcc}
+.callout.danger{background:#1a0d0d;border-color:var(--red);color:#ffb3b3}
+
+/* ── TABLE ───────────────────────────────────────────  */
+.tbl-wrap{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:.87rem}
+th{background:var(--s2);padding:8px 12px;text-align:left;color:var(--muted);
+  font-weight:600;text-transform:uppercase;font-size:.75rem;letter-spacing:.05em;border-bottom:2px solid var(--border)}
+td{padding:7px 12px;border-bottom:1px solid var(--border)}
+tr:hover td{background:var(--s2)}
+.tag{display:inline-block;font-size:.72rem;font-weight:700;padding:2px 7px;
+  border-radius:3px;text-transform:uppercase;letter-spacing:.05em}
+.tag-hard{background:#3d1414;color:var(--red)}
+.tag-med{background:#2a1f00;color:var(--yellow)}
+.tag-easy{background:#0d1f10;color:var(--green)}
+
+/* ── EXERCISE ────────────────────────────────────────  */
+.exercise{background:var(--s1);border:1px solid var(--border);border-radius:8px;
+  margin-bottom:14px;overflow:hidden}
+.exercise summary{
+  padding:14px 20px;cursor:pointer;font-weight:600;font-size:.95rem;
+  list-style:none;display:flex;align-items:center;gap:10px;
+  border-bottom:1px solid transparent;transition:.15s;
+}
+.exercise summary::-webkit-details-marker{display:none}
+.exercise summary:hover{background:var(--s2)}
+.exercise[open] summary{border-bottom-color:var(--border)}
+.exercise-body{padding:18px 22px}
+.ex-num{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:.8rem;font-weight:800;flex-shrink:0}
+.ex-a .ex-num{background:#3d1414;color:var(--red)}
+.ex-b .ex-num{background:#2a1f00;color:var(--yellow)}
+.ex-c .ex-num{background:#0d1f10;color:var(--green)}
+.ex-d .ex-num{background:#1a0f2a;color:var(--purple)}
+
+/* ── GRID ────────────────────────────────────────────  */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+@media(max-width:780px){.grid-2,.grid-3{grid-template-columns:1fr}}
+
+/* ── HAMBURGER & OVERLAY ── */
+.ham-btn{
+  display:none;position:fixed;top:12px;left:12px;z-index:300;
+  background:var(--s1);border:1px solid var(--border);border-radius:8px;
+  padding:8px 12px;cursor:pointer;font-size:1.15rem;line-height:1;
+  color:var(--text);box-shadow:0 2px 8px #0006;
+}
+.overlay{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);
+  z-index:150;opacity:0;transition:opacity .25s;pointer-events:none;
+}
+.overlay.open{opacity:1;pointer-events:auto;}
+
+@media(max-width:768px){
+  .ham-btn { display:block; }
+  .overlay { display:block; }
+  #sidebar {
+    transform:translateX(-100%); transition:transform .25s ease;
+  }
+  #sidebar.open { transform:translateX(0); }
+  #main {
+    margin-left:0 !important;
+    padding:3.5rem 1rem 4rem !important;
+    max-width:100% !important;
+  }
+  h1{font-size:1.4rem !important}
+  .grid-2,.grid-3{grid-template-columns:1fr !important}
+  .cl-grid{grid-template-columns:1fr !important}
+  .day-banner{flex-wrap:wrap;}
+  .tbl-wrap{font-size:.8rem;}
+}
+
+/* ── MISC ────────────────────────────────────────────  */
+.sep{height:1px;background:var(--border);margin:24px 0}
+.chip{display:inline-block;background:var(--s2);border:1px solid var(--border);
+  border-radius:4px;padding:2px 8px;font-size:.8rem;color:var(--muted);margin:2px}
+p{margin-bottom:10px}
+ul,ol{margin-left:22px;margin-bottom:10px}
+li{margin-bottom:4px}
+code{background:var(--s2);padding:1px 5px;border-radius:3px;font-family:monospace;font-size:.88rem}
+/* ── CHECKLIST PANEL ── */
+.cl-panel{background:var(--s1);border:1px solid var(--border);border-radius:10px;margin-bottom:2rem;overflow:hidden}
+.cl-header{display:flex;justify-content:space-between;align-items:center;padding:.9rem 1.2rem;cursor:pointer;border-bottom:1px solid var(--border)}
+.cl-header span{font-weight:700;font-size:.9rem}
+.cl-btn{background:none;border:none;color:var(--muted);font-size:1rem;cursor:pointer;transition:transform .2s;padding:0 .3rem}
+.cl-btn.open{transform:rotate(180deg)}
+.cl-body{padding:1rem 1.2rem}
+.cl-bar-wrap{background:var(--s2);border-radius:20px;height:8px;margin:.4rem 0 .3rem;overflow:hidden}
+.cl-bar-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#58a6ff,#3fb950);width:0%;transition:width .5s ease}
+.cl-pct{font-size:.78rem;color:var(--muted);margin-bottom:.8rem;display:block}
+.cl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.3rem}
+.cl-item{display:flex;align-items:center;gap:.5rem;padding:.3rem .5rem;border-radius:6px;cursor:pointer;transition:background .12s}
+.cl-item:hover{background:var(--s2)}
+.cl-item input[type=checkbox]{accent-color:#58a6ff;width:14px;height:14px;cursor:pointer;flex-shrink:0}
+.cl-item label{font-size:.82rem;cursor:pointer;line-height:1.3;color:var(--muted)}
+.cl-item.done label{text-decoration:line-through;opacity:.4}
+
+/* ── CIRCUIT SVG ── */
+.circuit-wrap{background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:1rem;margin:.9rem 0;text-align:center}
+.circuit-wrap figcaption{font-size:.78rem;color:var(--muted);margin-top:.5rem}
+svg.ckt{max-width:100%;height:auto}
+
+/* ── VOLVER AL INICIO + GLOBAL LABEL ── */
+.back-home{display:flex;align-items:center;gap:.4rem;padding:.45rem 18px;
+  font-size:.82rem;color:var(--muted);text-decoration:none;
+  border-top:1px solid var(--border);margin-top:1rem;transition:.15s;}
+.back-home:hover{color:var(--link)}
+.cl-global-label{font-size:.75rem;color:var(--muted);margin:.6rem 0 .2rem;display:block;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+/* ── SCROLLBAR ────────────────────────────────────────  */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+</style>
+</head>
+<body>
+<button class="ham-btn" id="ham-btn" onclick="toggleSidebar()" aria-label="Menú">☰</button>
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<!-- ══════════════ SIDEBAR ══════════════ -->
+<nav id="sidebar">
+  <h2>🗓 Semana 3 · EA1</h2>
+
+  <div class="nav-section">Lun–Mar 9–10 jun</div>
+  <a href="#diferencial" class="nav-link day-a">Amp. Diferencial BJT</a>
+  <a href="#carga-activa" class="nav-link day-a">Carga Activa</a>
+  <a href="#modelo-gmd" class="nav-link day-a">Modelo Gmd</a>
+  <a href="#diferencial-mos" class="nav-link day-a">Diferencial MOS/CMOS</a>
+
+  <div class="nav-section">Mié–Jue 11–12 jun</div>
+  <a href="#espejo" class="nav-link day-b">Espejo Básico</a>
+  <a href="#espejo-mej" class="nav-link day-b">Espejo Mejorada</a>
+  <a href="#widlar" class="nav-link day-b">Widlar</a>
+  <a href="#wilson" class="nav-link day-b">Wilson</a>
+  <a href="#cascode-src" class="nav-link day-b">Cascode</a>
+
+  <div class="nav-section">Vie–Sáb 13–14 jun</div>
+  <a href="#741-e1" class="nav-link day-c">LM741 – 1ª Etapa</a>
+  <a href="#741-e2" class="nav-link day-c">LM741 – 2ª y 3ª Etapa</a>
+  <a href="#darlington" class="nav-link day-c">D'Arlington &amp; Cascode</a>
+  <a href="#fuente-alim" class="nav-link day-c">Fuentes de Alimentación</a>
+  <a href="#filtros" class="nav-link day-c">Filtros Capacitivos</a>
+
+  <div class="nav-section">Dom 15 jun</div>
+  <a href="#ejercicios" class="nav-link day-d">10 Ejercicios Resueltos</a>
+  <a href="index.html" class="back-home">← Volver al inicio</a>
+</nav>
+
+<!-- ══════════════ MAIN ══════════════ -->
+<main id="main">
+
+<h1>⚡ Semana 3 — EA1</h1>
+<p class="subtitle">9 al 15 de junio · Carga Activa · Fuentes de Corriente · LM741 · Fuentes de Alimentación</p>
+<!-- CHECKLIST DE PROGRESO -->
+<div class="cl-panel" id="cl-panel">
+  <div class="cl-header" onclick="clToggle()">
+    <span>📋 Mi progreso — Semana 3</span>
+    <button class="cl-btn" id="cl-btn">▾</button>
+  </div>
+  <div class="cl-body" id="cl-body">
+    <div class="cl-bar-wrap"><div class="cl-bar-fill" id="cl-bar"></div></div>
+    <span class="cl-pct" id="cl-pct">0 / 14 completados</span>
+    <span class="cl-global-label">🌎 Progreso general (4 semanas)</span>
+    <div class="cl-bar-wrap"><div class="cl-bar-fill" style="background:linear-gradient(90deg,#58a6ff,#3fb950,#d29922,#bc8cff)" id="cl-bar-global"></div></div>
+    <span class="cl-pct" id="cl-pct-global">calculando...</span>
+    <div class="cl-grid" id="cl-grid">
+      <div class="cl-item"><input type="checkbox" data-key="s3t1" onchange="clSave()"><label>Par diferencial BJT — modo diferencial</label></div>
+      <div class="cl-item"><input type="checkbox" data-key="s3t2" onchange="clSave()"><label>Par diferencial — modo común</label></div>
+      <div class="cl-item"><input type="checkbox" data-key="s3t3" onchange="clSave()"><label>CMRR definición y cálculo</label></div>
+      <div class="cl-item"><input type="checkbox" data-key="s3t4" onchange="clSave()"><label>Carga activa espejo PNP</label></div>
+      <div class="cl-item"><input type="checkbox" data-key="s3t5" onchange="clSave()"><label>Modelo Gmd transconductancia</label></div>
+      <div class="cl-item"><input type="checkbox" data-key="s3t6" onchange="clSave()"><label>Diferencial MOS/CMOS</label></div>
+      <div class="cl-item"><input type="checkbox" data-key="s3t7" onchange="clSave()"><label>Espejo de corriente básico</label></div>
+      <div class="cl-item"><input type="checkbox" data-key="s3t8" onchange="clSave()"><label>Espejo Wilson</label></div>
+      <div class="cl-item"><input type="checkbox" data-key="s3t9" onchange="clSave()"><label>Espejo Widlar</label></div>
+      <div class="cl-item"><input type="checkbox" data-key="s3t10" onchange="clSave()"><label>Fuente cascode</label></div>
+      <div class="cl-item"><input type="checkbox" data-key="s3t11" onchange="clSave()"><label>LM741 — 1ª etapa (Gmd, Rid)</label></div>
+      <div class="cl-item"><input type="checkbox" data-key="s3t12" onchange="clSave()"><label>LM741 — 2ª y 3ª etapa</label></div>
+      <div class="cl-item"><input type="checkbox" data-key="s3t13" onchange="clSave()"><label>Fuentes de alimentación</label></div>
+      <div class="cl-item"><input type="checkbox" data-key="s3t14" onchange="clSave()"><label>Ejercicios resueltos (×10)</label></div>
+    </div>
+  </div>
+</div>
+<!-- ══════════════════════════════════════════════════════
+     LUN–MAR: AMPLIFICADOR DIFERENCIAL + CARGA ACTIVA
+══════════════════════════════════════════════════════ -->
+<section id="diferencial">
+<div class="day-banner banner-a">
+  <div class="day-label">🔴 Lunes – Martes · 9–10 jun</div>
+  <h2>Amplificador Diferencial BJT y MOSFET con Carga Activa</h2>
+</div>
+
+<div class="card">
+  <h3>🔁 Recordatorio: Par Diferencial sin Carga Activa</h3>
+  <p>Con resistencias de colector $R_C$ simétricas, la ganancia diferencial y de modo común son:</p>
+
+  <!-- SVG: Par diferencial BJT -->
+  <div class="circuit-wrap">
+    <figure>
+      <svg class="ckt" width="400" height="240" viewBox="0 0 400 240">
+        <style>.w{stroke:#8b949e;stroke-width:1.5;fill:none}.lbl{fill:#e6edf3;font-size:11px;font-family:monospace;font-weight:600}.mu{fill:#8b949e;font-size:10px;font-family:monospace}</style>
+        <!-- VCC top rail -->
+        <text x="200" y="10" class="lbl" text-anchor="middle" fill="#f85149">+VCC</text>
+        <line x1="80" y1="14" x2="320" y2="14" class="w"/>
+        <!-- RC1 -->
+        <line x1="100" y1="14" x2="100" y2="28" class="w"/>
+        <rect x="80" y="28" width="40" height="22" rx="3" fill="#21262d" stroke="#f85149" stroke-width="1.5"/>
+        <text x="100" y="43" class="lbl" text-anchor="middle" fill="#f85149">RC</text>
+        <line x1="100" y1="50" x2="100" y2="75" class="w"/>
+        <!-- RC2 -->
+        <line x1="300" y1="14" x2="300" y2="28" class="w"/>
+        <rect x="280" y="28" width="40" height="22" rx="3" fill="#21262d" stroke="#f85149" stroke-width="1.5"/>
+        <text x="300" y="43" class="lbl" text-anchor="middle" fill="#f85149">RC</text>
+        <line x1="300" y1="50" x2="300" y2="75" class="w"/>
+        <!-- T1 NPN (left) -->
+        <circle cx="115" cy="100" r="22" class="w" stroke="#58a6ff"/>
+        <line x1="103" y1="100" x2="115" y2="100" class="w"/>
+        <line x1="103" y1="87" x2="103" y2="113" stroke="#58a6ff" stroke-width="2"/>
+        <line x1="103" y1="90" x2="100" y2="75" class="w" stroke="#58a6ff"/>
+        <line x1="103" y1="110" x2="100" y2="130" class="w" stroke="#58a6ff"/>
+        <polygon points="100,130 104,121 108,126" fill="#58a6ff"/>
+        <text x="82" y="98" class="mu" fill="#58a6ff">T1</text>
+        <!-- T2 NPN (right) -->
+        <circle cx="285" cy="100" r="22" class="w" stroke="#3fb950"/>
+        <line x1="285" y1="100" x2="297" y2="100" class="w"/>
+        <line x1="297" y1="87" x2="297" y2="113" stroke="#3fb950" stroke-width="2"/>
+        <line x1="297" y1="90" x2="300" y2="75" class="w" stroke="#3fb950"/>
+        <line x1="297" y1="110" x2="300" y2="130" class="w" stroke="#3fb950"/>
+        <polygon points="300,130 296,121 292,126" fill="#3fb950"/>
+        <text x="315" y="98" class="mu" fill="#3fb950">T2</text>
+        <!-- inputs -->
+        <line x1="30" y1="100" x2="93" y2="100" class="w"/>
+        <text x="8" y="103" class="mu" fill="#f85149">vid+</text>
+        <line x1="307" y1="100" x2="370" y2="100" class="w"/>
+        <text x="372" y="103" class="mu" fill="#3fb950">vid−</text>
+        <!-- tail current -->
+        <line x1="100" y1="130" x2="200" y2="130" class="w"/>
+        <line x1="300" y1="130" x2="200" y2="130" class="w"/>
+        <line x1="200" y1="130" x2="200" y2="160" class="w"/>
+        <!-- Itail current source -->
+        <circle cx="200" cy="180" r="18" class="w" stroke="#d29922"/>
+        <line x1="200" y1="162" x2="200" y2="170" stroke="#d29922" stroke-width="1.5"/>
+        <polygon points="200,162 196,172 204,172" fill="#d29922"/>
+        <text x="222" y="183" class="mu" fill="#d29922">Itail</text>
+        <line x1="200" y1="198" x2="200" y2="215" class="w"/>
+        <!-- VEE -->
+        <text x="200" y="228" class="lbl" text-anchor="middle" fill="#d29922">−VEE</text>
+        <!-- Vout labels -->
+        <text x="70" y="58" class="mu">Vo1</text>
+        <text x="302" y="58" class="mu">Vo2</text>
+      </svg>
+      <figcaption>Par diferencial BJT — T1/T2 NPN · resistencias RC simétricas · fuente de cola Itail (R0 alta)</figcaption>
+    </figure>
+  </div>
+
+  <div class="grid-2">
+    <div class="formula-box">
+      $$A_{vd} = -g_m \cdot R_C$$
+      $$R_{id} = 2\,h_{ie}$$
+    </div>
+    <div class="formula-box">
+      $$A_{vc} = -\frac{g_m R_C}{1 + 2 g_m R_O}$$
+      $$\text{CMRR} = g_m \cdot 2R_O$$
+    </div>
+  </div>
+  <p>Donde $R_O$ es la resistencia de la fuente de polarización de cola. A mayor $R_O$ → CMRR ↑.</p>
+</div>
+
+<section id="carga-activa">
+<div class="card">
+  <h3>🎯 Carga Activa con Fuente Espejo</h3>
+  <p>Se reemplaza la resistencia $R_C$ por un transistor PNP (o PMOS) actuando como fuente de corriente. Esto maximiza la resistencia de carga dinámica.</p>
+
+  <h4>¿Por qué carga activa?</h4>
+  <ul>
+    <li>Con $R_C$ fijo: $A_{vd} = g_m R_C$ — limitado por la caída de CC sobre $R_C$</li>
+    <li>Con carga activa (fuente espejo PNP): $R_{carga} = r_{o2} \| r_{o4}$ → resistencia enorme</li>
+    <li>La corriente de modo diferencial se <strong>suma</strong> en la salida asimétrica</li>
+    <li>CMRR teórico → ∞ con simetría perfecta</li>
+  </ul>
+
+  <div class="formula-box highlight">
+    $$A_{vd} = g_m \cdot (r_{oN} \| r_{oP}) \qquad \text{(carga activa espejo)}$$
+    $$A_{vd,\text{máx}} = \frac{1}{\eta_N + \eta_P} \approx 1000 \div 2000$$
+    <br>donde $\eta = \frac{|V_{CE,sat}|}{|V_A|}$ es el parámetro de Early normalizado
+  </div>
+
+  <div class="callout tip">
+    💡 Con carga activa la corriente de modo diferencial <em>se duplica</em> en la salida: un transistor la inyecta mientras que la fuente espejo <em>refleja</em> la misma corriente. Resultado: $I_{Norton} = 2\,i_{dd}$.
+  </div>
+</div>
+</section>
+
+<section id="modelo-gmd">
+<div class="card">
+  <h3>📐 Modelo Gmd del Amplificador Diferencial</h3>
+  <p>Para el análisis de señal pequeña, el par diferencial con carga activa se modela como una <strong>transconductancia diferencial</strong> $G_{md}$:</p>
+
+  <div class="formula-box green">
+    $$G_{md} = \frac{I_{sc}}{v_d}\bigg|_{v_c=0}$$
+    <br>
+    $$\text{Par diferencial simple BJT:} \quad G_{md} = \frac{g_m}{2} = \frac{I_{CQ}}{2V_T}$$
+  </div>
+
+  <h4>Parámetros del Modelo Norton (salida)</h4>
+  <div class="tbl-wrap">
+    <table>
+      <tr><th>Parámetro</th><th>Expresión</th><th>Descripción</th></tr>
+      <tr><td>$G_{md}$</td><td>$g_m/2$</td><td>Transconductancia diferencial (1 transistor por rama)</td></tr>
+      <tr><td>$R_{id}$</td><td>$2\,h_{ie}$</td><td>Resistencia de entrada diferencial</td></tr>
+      <tr><td>$R_o$</td><td>$r_{oNPN} \| r_{oPNP}$</td><td>Resistencia de salida Norton</td></tr>
+      <tr><td>$A_{vd}$</td><td>$G_{md} \cdot R_o$</td><td>Ganancia diferencial a circuito abierto</td></tr>
+    </table>
+  </div>
+
+  <h4>Configuración de la 1ª Etapa 741 (T1–T2 + T3–T4)</h4>
+  <p>En el 741 los transistores T1–T2 (PNP) alimentan a T3–T4 (NPN lateral) en una estructura Darlington. Esta configuración duplica la resistencia de entrada:</p>
+  <div class="formula-box highlight">
+    $$R_{id} = 4\,h_{ie} = 4 \cdot \frac{h_{fe}}{g_m} \approx 2{,}5\,\text{M}\Omega$$
+    $$G_{md} = \frac{g_m}{2} = \frac{I_{CQ}}{2V_T} = \frac{9{,}5\,\mu A}{2 \times 26\,mV} = 190\,\mu A/V$$
+  </div>
+
+  <div class="callout info">
+    🔍 El factor <strong>4</strong> en $R_{id}$ viene de que la corriente de base de T3-T4 es la corriente de emisor de T1-T2, y ambas pares contribuyen $2\,h_{ie}$ cada una por la estructura cascada.
+  </div>
+
+  <h4>Slew Rate y Producto Ganancia-Banda</h4>
+  <div class="formula-box yellow">
+    $$F_u = \frac{G_{md}}{2\pi C_c} \quad \Rightarrow \quad C_c = 30\,\text{pF} \Rightarrow F_u = \frac{190\,\mu}{6{,}28 \times 30\,p} = 1\,\text{MHz}$$
+    $$\text{SR} = \frac{4\pi\,F_u \cdot I_{CQ}}{G_{md}} = \frac{2\,I_{CQ}}{C_c} = \frac{2 \times 9{,}5\,\mu A}{30\,pF} = 0{,}63\,\text{V/}\mu\text{s}$$
+  </div>
+
+  <div class="callout warn">
+    ⚠️ Para mejorar SR se puede aumentar $I_{CQ}$ o reducir $C_c$. El <strong>LM118</strong> usa degeneración de emisor $R_E = 2\,k\Omega$: $F_u = 15\,\text{MHz}$, $\text{SR} = 100\,\text{V/}\mu\text{s}$ — 160× mejor que el 741.
+  </div>
+
+  <h4>Efecto de la Degeneración de Emisor ($R_E$) en el Diferencial</h4>
+  <div class="formula-box">
+    $$G_{md} = \frac{g_m}{1 + g_m R_E} \qquad R_{id} = 2\left[h_{ie} + (1+h_{fe})R_E\right]$$
+    $$\text{CMRR mejorado, pero } G_{md} \text{ menor → menor ganancia}$$
+  </div>
+</div>
+</section>
+
+<section id="diferencial-mos">
+<div class="card">
+  <h3>🟦 Amplificador Diferencial MOS</h3>
+
+  <h4>Par NMOS con Carga Pasiva (diodo)</h4>
+  <p>Los transistores T3-T4 (carga) tienen VGS = VDS (cortocircuito gate-drain). Su resistencia dinámica:</p>
+  <div class="formula-box">
+    $$R_{d1-2} = r_{ds} \| \frac{1}{g_m} \approx \frac{1}{g_m}$$
+    $$A_{vd} = \frac{1}{2}\,g_m \cdot \frac{1}{g_m} = \frac{1}{2} \qquad \text{(muy bajo)}$$
+  </div>
+  <div class="callout warn">⚠️ El NMOS con carga pasiva tiene $A_{vd} = 1/2$ — inutilizable como etapa de ganancia.</div>
+
+  <h4>Par CMOS con Carga Activa Espejo PMOS (configuración óptima)</h4>
+  <div class="formula-box green">
+    $$A_{vd} = g_{m1}\,(r_{ds2} \| r_{ds4})$$
+    $$A_{vc} \approx 0 \quad \text{(simetría perfecta → CMRR} \to \infty\text{)}$$
+    $$\text{Ganancia típica: } 20 \div 100 \quad \text{(MOSFETs modernos)}$$
+  </div>
+
+  <h4>Op-Amp CMOS de Dos Etapas</h4>
+  <ul>
+    <li><strong>1ª etapa:</strong> Par diferencial NMOS + espejo PMOS: $A_{vd1} = -g_{m1}\,(r_{ds2}\|r_{ds4})$</li>
+    <li><strong>2ª etapa:</strong> Fuente común T6 + carga activa T7: $A_{V2} = -g_{m6}\,(r_{ds6}\|r_{ds7})$</li>
+    <li><strong>Ganancia total:</strong> $A_{OL} = A_{vd1} \cdot A_{V2}$ → 3000–5000 típico</li>
+    <li><strong>Compensación:</strong> Red R–Cc entre etapas (igual que 741)</li>
+  </ul>
+
+  <h4>Linealidad del Par JFET/MOSFET Vaciamiento</h4>
+  <p>A diferencia de los BJT (zona lineal $v_d < 2V_T \approx 52\,\text{mV}$), los JFET/MOSFET vaciamiento tienen mayor rango lineal:</p>
+  <div class="formula-box">
+    $$v_d < 0{,}1\,V_P \quad \Rightarrow \quad v_{d,\text{máx}} = 100 \div 500\,\text{mV}$$
+  </div>
+
+  <h4>Op-Amp CMOS Cascode Doblado</h4>
+  <p>Para mayor $R_o$ se usa cascode: $R_{o2C} \approx g_{m2C}\,r_{ds2C}\,r_{ds2}$, llegando a ser 100× mayor que la configuración simple. Solo 3 transistores apilados (vs 5 en cascode convencional) → menor tensión residual sistemática.</p>
+</div>
+</section>
+</section>
+
+<!-- ══════════════════════════════════════════════════════
+     MIÉ–JUE: FUENTES DE CORRIENTE
+══════════════════════════════════════════════════════ -->
+<div class="day-banner banner-b" id="espejo">
+  <div class="day-label">🟡 Miércoles – Jueves · 11–12 jun</div>
+  <h2>Fuentes de Corriente: Espejo, Widlar, Wilson, Cascode</h2>
+</div>
+
+<!-- Espejo de corriente básico SVG -->
+<div class="circuit-wrap">
+  <figure>
+    <svg class="ckt" width="340" height="200" viewBox="0 0 340 200">
+      <style>.w{stroke:#8b949e;stroke-width:1.5;fill:none}.lbl{fill:#e6edf3;font-size:11px;font-family:monospace;font-weight:600}.mu{fill:#8b949e;font-size:10px;font-family:monospace}</style>
+      <!-- VCC -->
+      <line x1="90" y1="10" x2="240" y2="10" class="w"/>
+      <text x="165" y="9" class="mu" text-anchor="middle" fill="#f85149">VCC</text>
+      <!-- RREF -->
+      <line x1="90" y1="10" x2="90" y2="28" class="w"/>
+      <rect x="70" y="28" width="40" height="24" rx="3" fill="#21262d" stroke="#d29922" stroke-width="1.5"/>
+      <text x="90" y="44" class="lbl" text-anchor="middle" fill="#d29922">RREF</text>
+      <line x1="90" y1="52" x2="90" y2="75" class="w"/>
+      <!-- T1 diodo --><circle cx="90" cy="100" r="22" class="w" stroke="#58a6ff"/>
+      <text x="90" y="104" class="lbl" text-anchor="middle" fill="#58a6ff">T1</text>
+      <!-- gate-drain short -->
+      <line x1="68" y1="100" x2="50" y2="100" class="w"/>
+      <line x1="50" y1="78" x2="50" y2="100" class="w"/>
+      <line x1="50" y1="78" x2="90" y2="78" class="w"/>
+      <!-- IREF label -->
+      <text x="18" y="95" class="mu" fill="#d29922">IREF</text>
+      <line x1="90" y1="122" x2="90" y2="165" class="w"/>
+      <!-- T2 --><circle cx="240" cy="100" r="22" class="w" stroke="#3fb950"/>
+      <text x="240" y="104" class="lbl" text-anchor="middle" fill="#3fb950">T2</text>
+      <!-- base shared wire -->
+      <line x1="218" y1="100" x2="50" y2="100" class="w"/>
+      <!-- Io output -->
+      <line x1="240" y1="10" x2="240" y2="78" class="w"/>
+      <line x1="240" y1="122" x2="240" y2="145" class="w"/>
+      <polygon points="240,145 236,133 244,133" fill="#3fb950"/>
+      <text x="252" y="135" class="mu" fill="#3fb950">Io</text>
+      <text x="252" y="147" class="mu" fill="#3fb950">≈ IREF</text>
+      <!-- GND -->
+      <line x1="70" y1="165" x2="260" y2="165" class="w"/>
+      <line x1="165" y1="165" x2="165" y2="178" class="w"/>
+      <line x1="155" y1="178" x2="175" y2="178" stroke="#8b949e" stroke-width="2"/>
+      <line x1="159" y1="182" x2="171" y2="182" stroke="#8b949e" stroke-width="1.5"/>
+    </svg>
+    <figcaption>Espejo de corriente básico NPN — T1 en configuración diodo (VBE=VCE) · T2 copia IREF hacia la carga</figcaption>
+  </figure>
+</div>
+
+<div class="callout info">
+  📌 Una fuente de corriente ideal tiene $R_o \to \infty$ y corriente perfectamente estabilizada frente a VCC. Las métricas clave son: <strong>error DC</strong> respecto de $I_R$, <strong>sensibilidad a VCC</strong> ($S_{V_{CC}}$), y <strong>resistencia de salida</strong> $R_o$.
+</div>
+
+<div class="card">
+  <h3>🪞 Fuente Espejo Básica (Current Mirror)</h3>
+  <div class="grid-2">
+    <div>
+      <h4>Análisis DC</h4>
+      <div class="formula-box">
+        $$I_R = \frac{V_{CC} - V_{BE}}{R}$$
+        $$I_{C2} = \frac{I_R}{1 + 2/h_{FE}} \approx I_R \left(1 - \frac{2}{h_{FE}}\right)$$
+      </div>
+      <p>Error relativo: $\approx 2/h_{FE}$ (para $h_{FE}=100$: error del 2%)</p>
+    </div>
+    <div>
+      <h4>Análisis de Señal</h4>
+      <div class="formula-box">
+        $$R_o = r_{o1} \approx \frac{V_A}{I_{C1}}$$
+        $$S_{V_{CC}} = \frac{\partial I_{C2}/I_{C2}}{\partial V_{CC}/V_{CC}} = 1$$
+      </div>
+      <p>$S_{V_{CC}} = 1$ → corriente varía el 100% que VCC. <strong>Muy sensible.</strong></p>
+    </div>
+  </div>
+  <div class="callout warn">⚠️ $V_{CE1} = V_{BE2} \approx 0{,}65\,V$ — T1 queda al borde de saturación si VCC baja.</div>
+</div>
+
+<div class="card" id="espejo-mej">
+  <h3>🪞➕ Fuente Espejo Mejorada (3 transistores)</h3>
+  <p>Se agrega un transistor T3 en la base para reducir el error por corrientes de base:</p>
+  <div class="formula-box">
+    $$\text{Error} \approx \frac{2}{h_{FE}^2} \qquad \text{(vs } 2/h_{FE} \text{ en espejo básico)}$$
+    $$V_{CE1} = V_{BE3} + V_{BE2} \approx 1{,}3\,V \qquad R_o = r_{o1}$$
+  </div>
+  <p>Para $h_{FE}=100$: error = 0,02% vs 2% del espejo básico. La sensibilidad $S_{V_{CC}}$ no mejora.</p>
+</div>
+
+<div class="card" id="widlar">
+  <h3>📐 Fuente de Corriente Widlar</h3>
+  <p>Agrega $R_E$ en el emisor de T1 (salida). Permite generar corrientes <em>pequeñas</em> con resistencias razonables.</p>
+
+  <h4>Ecuación de diseño DC</h4>
+  <div class="formula-box green">
+    $$V_T \ln\!\left(\frac{I_{C1}}{I_{C2}}\right) = I_{C2}\,R_E \qquad \text{(Widlar)}$$
+    <br>
+    Ejemplo: $I_R = 1\,\text{mA},\ I_{C2} = 10\,\mu A \Rightarrow R_E = 11{,}9\,k\Omega$
+  </div>
+
+  <h4>Sensibilidad a VCC</h4>
+  <div class="formula-box">
+    $$S_{V_{CC}} = \frac{S_{V_{CC},R}}{1 + g_m R_E}$$
+    <br>
+    Ejemplo: $g_m R_E = 40 \times 10\,\mu A \times 11{,}9\,k\Omega \approx 4{,}76$
+    $$S_{V_{CC}} = \frac{1}{1 + 4{,}76} \approx 0{,}17 \quad \text{(83\% mejor)}$$
+  </div>
+
+  <h4>Resistencia de Salida</h4>
+  <div class="formula-box">
+    $$R_{o1}^{Widlar} = r_{o1}\!\left(1 + \frac{h_{fe} R_E}{R_E + h_{ie} + 1/g_m}\right) \approx r_{o1}(1 + h_{fe}\,g_m R_E\,\text{ si }R_E \gg h_{ib})$$
+  </div>
+</div>
+
+<div class="card" id="wilson">
+  <h3>🔺 Fuente de Corriente Wilson</h3>
+  <p>Realimentación negativa interna que reduce el error a $\sim 2/h_{FE}^2$ y aumenta drásticamente $R_o$.</p>
+
+  <h4>Análisis DC</h4>
+  <div class="formula-box">
+    $$I_{C1} = I_R \cdot \left(1 - \frac{2}{h_{FE}^2}\right) \approx I_R$$
+  </div>
+  <p>Error del mismo orden que espejo mejorada pero con $R_o$ muy superior.</p>
+
+  <h4>Resistencia de Salida</h4>
+  <div class="formula-box green">
+    $$R_{o1}^{Wilson} = r_{o1} \cdot \frac{h_{fe} \cdot g_m R}{h_{fe} + 2 g_m R} \approx \frac{h_{fe}\,r_{o1}}{2} \quad \text{si } h_{fe} \ll 2 g_m R$$
+  </div>
+  <p>Ejemplo: $h_{fe}=66$, $r_{o1}=1{,}176\,M\Omega \Rightarrow R_{o1}=38{,}8\,M\Omega$ (vs $r_o=1{,}2\,M\Omega$ en espejo básico)</p>
+
+  <div class="callout tip">
+    💡 Wilson: <strong>$R_o \approx h_{fe} \cdot r_o / 2$</strong> — orden de magnitud superior al espejo básico. Ideal como fuente de polarización en etapas diferenciales de alta ganancia.
+  </div>
+</div>
+
+<div class="card" id="cascode-src">
+  <h3>🗼 Fuente de Corriente Cascode</h3>
+  <p>Dos transistores apilados: T1 (control) y T2 (cascode). T2 aísla al T1 de variaciones en $V_{CE}$.</p>
+
+  <h4>Análisis DC</h4>
+  <div class="formula-box">
+    $$I_{C1} = I_R \cdot \left(1 - \frac{4}{h_{FE}} - \frac{2}{h_{FE}^2}\right) \approx I_R$$
+  </div>
+
+  <h4>Resistencia de Salida</h4>
+  <div class="formula-box green">
+    $$R_o^{Cascode} = \frac{1 + 2h_{fe}}{g_m(2 + h_{fe})} \approx \frac{h_{fe}}{2\,g_m} = \frac{h_{fe}}{2}\cdot r_{o}$$
+    $$\text{Aproximación práctica: } R_o \approx \frac{h_{fe}\,r_o}{2}$$
+  </div>
+
+  <h4>Comparativa de Fuentes de Corriente</h4>
+  <div class="tbl-wrap">
+    <table>
+      <tr><th>Tipo</th><th>Error DC</th><th>$S_{V_{CC}}$</th><th>$R_o$</th><th>Uso típico</th></tr>
+      <tr><td>Espejo básico</td><td>$2/h_{FE}$</td><td>1</td><td>$r_o$</td><td>Polarización general</td></tr>
+      <tr><td>Espejo mejorada</td><td>$2/h_{FE}^2$</td><td>1</td><td>$r_o$</td><td>Cuando importa exactitud DC</td></tr>
+      <tr><td>Widlar</td><td>$\approx 2/h_{FE}$</td><td>$\ll 1$</td><td>$r_o(1+h_{fe}g_mR_E)$</td><td>Corrientes muy pequeñas</td></tr>
+      <tr><td>Wilson</td><td>$2/h_{FE}^2$</td><td>$\ll 1$</td><td>$h_{fe}r_o/2$</td><td>Alta $R_o$ + exactitud</td></tr>
+      <tr><td>Cascode</td><td>$\approx 4/h_{FE}$</td><td>$\ll 1$</td><td>$h_{fe}r_o/2$</td><td>Alta frecuencia, IC</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     VIE–SÁB: ANÁLISIS LM741 + FUENTES DE ALIMENTACIÓN
+══════════════════════════════════════════════════════ -->
+<section id="741-e1">
+<div class="day-banner banner-c">
+  <div class="day-label">🟢 Viernes – Sábado · 13–14 jun</div>
+  <h2>Análisis LM741 Completo + Fuentes de Alimentación</h2>
+</div>
+
+<div class="card">
+  <h3>🔬 LM741 — Primera Etapa (Diferencial)</h3>
+  <p>Estructura: T1–T2 (PNP superbeta lateral) → T3–T4 (NPN lateral carga activa). T5-T6 espejo PNP como carga activa del par T3-T4. Fuente de cola: Widlar T10-T11.</p>
+
+  <h4>Polarización (Widlar T10-T11)</h4>
+  <div class="formula-box">
+    $$I_{R_{ref}} \approx \frac{V_{CC} - V_{BE}}{R_{5}} \approx 730\,\mu A \quad \Rightarrow \quad I_{CQ10} = 18{,}5\,\mu A$$
+    $$I_{CQ1} = I_{CQ2} = I_{CQ3} = I_{CQ4} = I_{CQ5} = I_{CQ6} = \frac{I_{CQ10}}{2} = 9{,}5\,\mu A$$
+  </div>
+
+  <h4>Parámetros de Señal Pequeña (1ª Etapa)</h4>
+  <div class="formula-box highlight">
+    $$G_{md} = \frac{g_{m3}}{2} = \frac{I_{CQ3}}{2V_T} = \frac{9{,}5\,\mu A}{52\,mV} = 190\,\mu A/V$$
+    $$R_{id} = 4\,h_{ie} = 4 \cdot \frac{h_{fe}}{g_m} = 4 \cdot \frac{h_{fe}}{40\,I_{CQ}} \approx 2{,}5\,M\Omega$$
+    $$R_o^{(1)} = r_{o4} \| r_{o6} = 10\,M\Omega \| 18\,M\Omega = 6{,}5\,M\Omega$$
+  </div>
+
+  <h4>Ganancia 1ª Etapa con carga $R_{i2}$ de la 2ª Etapa</h4>
+  <div class="formula-box">
+    $$R_d = R_o^{(1)} \| R_{i2} = 6{,}5\,M\Omega \| 5{,}5\,M\Omega \approx 3\,M\Omega$$
+    $$A_{vd}^{(1)} = G_{md} \cdot R_d = 190\,\mu A/V \times 3\,M\Omega = 570 \quad (55{,}1\,\text{dB})$$
+  </div>
+
+  <h4>PGB y Slew Rate</h4>
+  <div class="formula-box yellow">
+    $$F_u = \frac{G_{md}}{2\pi C_c} = \frac{190\,\mu A/V}{2\pi \times 30\,pF} = 1\,\text{MHz}$$
+    $$\text{SR} = \frac{2\,I_{CQ1}}{C_c} = \frac{2 \times 9{,}5\,\mu A}{30\,pF} = 0{,}63\,\text{V/}\mu\text{s}$$
+  </div>
+
+  <div class="callout warn">
+    ⚠️ El SR del 741 (0,63 V/µs) es muy limitado. Para señales sinusoidales de amplitud $V_P$: $\text{SR} \geq 2\pi f V_P$. Frecuencia máxima full-swing a 15 V: $f_{\max} = \text{SR}/(2\pi V_P) = 0{,}63/(2\pi \times 15) \approx 6{,}7\,\text{kHz}$.
+  </div>
+</div>
+</section>
+
+<section id="741-e2">
+<div class="card">
+  <h3>🔬 LM741 — Segunda y Tercera Etapa</h3>
+
+  <h4>Segunda Etapa: T16-T17 con degeneración R8</h4>
+  <p>T13 multicolector suministra $I_{CQ13A}$ (3/4 de la corriente total) como carga activa. T16 hace de protección. T17 es el transistor amplificador con degeneración $R_8$.</p>
+  <div class="formula-box">
+    $$I_{CQ13A} = 554\,\mu A \quad I_{CQ17} = 554\,\mu A$$
+    $$G_{m2} = \frac{g_{m17}}{1 + g_{m17} R_8} \approx 6{,}9\,\text{mA/V}$$
+    $$R_{i2} = h_{fe16} \cdot r_{be16} \cdot h_{fe17} = 5{,}4\,M\Omega \quad (\text{verificado})$$
+  </div>
+  <div class="formula-box">
+    $$r_{o13A} = 90{,}2\,k\Omega \quad R_{o17} = r_{o17}(1+g_{m17}R_8) = 415\,k\Omega$$
+    $$R_{o2} = r_{o13A} \| R_{o17} = 74\,k\Omega$$
+  </div>
+  <div class="formula-box highlight">
+    $$A_{V2} = -G_{m2} \cdot R_{o2} \cdot \frac{h_{fe16}\,r_{d16}}{R_{i2}} \approx -454 \quad (53{,}14\,\text{dB})$$
+  </div>
+
+  <h4>Ganancia Total LM741</h4>
+  <div class="formula-box green">
+    $$A_{OL} = A_{vd}^{(1)} \times A_{V2} = 570 \times 454 = 258{.}780 \approx 108\,\text{dB}$$
+    $$\text{(Especificado por fabricante: } 200{.}000 = 106\,\text{dB} \text{ — muy buena correlación)}$$
+  </div>
+
+  <h4>Tercera Etapa: Seguidor de Emisor (Clase AB)</h4>
+  <ul>
+    <li>T23 (NPN) + T24 (PNP) en clase B con polarización AB vía T18-T19-T14-T20</li>
+    <li>Corriente de reposo clase AB: $I_o = \sqrt{I_{CQ18} \cdot I_{CQ19}} \cdot \sqrt{I_{S14}\,I_{S20}/(I_{S18}\,I_{S19})} \approx 143\,\mu A$</li>
+    <li>Resistencia de salida: $R_{o,741} = 287\,\Omega$</li>
+  </ul>
+
+  <h4>Desplazador de Nivel CC (T13 como Cascode)</h4>
+  <div class="formula-box">
+    $$I_{CQ3} = 1\,\text{mA} \quad V_{CT17} = 0\,V \Rightarrow V_{CEQ3} = 8{,}2\,V \quad A_V \approx 1$$
+  </div>
+
+  <h4>Resumen del LM741</h4>
+  <div class="tbl-wrap">
+    <table>
+      <tr><th>Parámetro</th><th>Calculado</th><th>Especificación</th></tr>
+      <tr><td>$A_{OL}$</td><td>258.780 (108 dB)</td><td>200.000 (106 dB)</td></tr>
+      <tr><td>$R_{id}$</td><td>2,5 MΩ</td><td>2 MΩ típico</td></tr>
+      <tr><td>$R_o$</td><td>287 Ω</td><td>75 Ω típico</td></tr>
+      <tr><td>$F_u$ (GBW)</td><td>1 MHz</td><td>1 MHz</td></tr>
+      <tr><td>SR</td><td>0,63 V/µs</td><td>0,5 V/µs</td></tr>
+      <tr><td>$I_{CQ}$ (1ª et.)</td><td>9,5 µA</td><td>—</td></tr>
+    </table>
+  </div>
+</div>
+</section>
+
+<section id="darlington">
+<div class="card">
+  <h3>🔗 Par D'Arlington</h3>
+  <p>Dos transistores en acoplamiento directo: $I_{E1} = I_{C1} = I_{B2}$. El transistor equivalente tiene:</p>
+  <div class="formula-box">
+    $$h_{FE,D} = h_{FE1} \cdot h_{FE2} \approx h_{FE}^2 \quad \text{(típico: }10^4\text{)}$$
+    $$V_{BE,D} = V_{BE1} + V_{BE2} \approx 1{,}2\,V$$
+    $$V_{CEQ1} = V_{CEQ2} - 0{,}6\,V$$
+  </div>
+  <h4>D'Arlington Seguidor — Resistencia de Salida</h4>
+  <div class="formula-box">
+    $$R_{o,D} = \frac{R_s}{h_{FE1}\,h_{FE2}} + \frac{h_{ie3}}{h_{FE1}\,h_{FE2}} + \frac{h_{ie4}}{h_{FE2}} \approx 130\,\Omega$$
+    $$R_{i,D} = h_{ie3} + h_{fe3}\,R_{d3} \approx 2\,M\Omega$$
+  </div>
+  <div class="callout tip">💡 Carga activa en D'Arlington: mejora excursión, reduce consumo. $A_V \to 1$ con $R_o$ bajo.</div>
+
+  <h3 style="margin-top:20px">🗼 Amplificador Cascode (EC + BC)</h3>
+  <p>T1 en emisor común + T2 en base común (directamente acoplados). Ventajas:</p>
+  <ul>
+    <li>Alta $R_o \approx h_{fe}\,r_o$ (mucho mayor que EC solo)</li>
+    <li>Baja capacidad de Miller (base de T2 a tierra AC)</li>
+    <li>Mayor ancho de banda</li>
+    <li>Ganancia $A_V \approx -g_m R_C$ (similar a EC)</li>
+  </ul>
+  <div class="formula-box">
+    $$\text{Cascode:} \quad R_o \approx r_{o2} + (1+h_{fe2})\,r_{o1} \approx h_{fe}\,r_o$$
+  </div>
+</div>
+</section>
+
+<section id="fuente-alim">
+<div class="card">
+  <h3>⚡ Fuentes de Alimentación</h3>
+  <p>Cadena: Transformador → Rectificador → Filtro → Regulador.</p>
+
+  <h4>Parámetros Clave</h4>
+  <div class="tbl-wrap">
+    <table>
+      <tr><th>Parámetro</th><th>Media onda</th><th>Onda completa (bifásico / puente)</th></tr>
+      <tr><td>$V_o$ (CC)</td><td>$0{,}45\,V_L \cdot \frac{R}{R_T+R}$</td><td>$0{,}90\,V_L \cdot \frac{R}{R_T+R}$</td></tr>
+      <tr><td>$V_{o,ef}$</td><td>$1{,}57\,V_o$</td><td>$1{,}11\,V_o$</td></tr>
+      <tr><td>$\Gamma$ (ondulación)</td><td>121 %</td><td>48,2 %</td></tr>
+      <tr><td>$f_r$ (riple)</td><td>$f = 50\,\text{Hz}$</td><td>$2f = 100\,\text{Hz}$</td></tr>
+      <tr><td>TPI (carga R)</td><td>$3{,}14\,V_o = 1{,}41\,V_L$</td><td>$1{,}57\,V_o = 1{,}41\,V_L$ (puente)</td></tr>
+      <tr><td>V.A.s</td><td>$3{,}48\,V_o I_o$</td><td>$1{,}23\,V_o I_o$ (puente)</td></tr>
+      <tr><td>Factor utilización</td><td>28,5 %</td><td>81,5 % (puente)</td></tr>
+    </table>
+  </div>
+
+  <h4>Factor de Ondulación</h4>
+  <div class="formula-box highlight">
+    $$\Gamma = \sqrt{\frac{V_{o,ef}^2}{V_o^2} - 1} = \sqrt{\left(\frac{I_{o,ef}}{I_o}\right)^2 - 1}$$
+    $$\text{Media onda: }\Gamma = \sqrt{1{,}57^2 - 1} = 121\% \qquad \text{Onda completa: }\Gamma = \sqrt{1{,}11^2 - 1} = 48{,}2\%$$
+  </div>
+
+  <h4>Tensión de Pico Inversa (TPI)</h4>
+  <div class="tbl-wrap">
+    <table>
+      <tr><th>Circuito</th><th>Carga R</th><th>Carga C</th></tr>
+      <tr><td>Media onda</td><td>$1{,}41\,V_L = 3{,}14\,V_o$</td><td>$2{,}82\,V_L$</td></tr>
+      <tr><td>Bifásico punto medio</td><td>$2{,}82\,V_L = 3{,}14\,V_o$</td><td>$2{,}82\,V_L$</td></tr>
+      <tr><td>Puente monofásico</td><td>$1{,}41\,V_L = 1{,}57\,V_o$</td><td>$1{,}41\,V_L$</td></tr>
+    </table>
+  </div>
+  <div class="callout tip">💡 El puente monofásico tiene la mejor TPI (mitad del bifásico), el mejor factor de utilización (81,5%) y no magnetiza el núcleo del transformador. Es la configuración más usada.</div>
+</div>
+</section>
+
+<section id="filtros">
+<div class="card">
+  <h3>🔌 Rectificadores con Filtro Capacitivo</h3>
+
+  <h4>Principio de Funcionamiento</h4>
+  <ul>
+    <li>Diodo conduce cuando $v_L > v_C$: capacitor se carga hasta $\approx 1{,}41\,V_L$</li>
+    <li>Diodo corta cuando $v_L < v_C$: capacitor se descarga exponencialmente con $\tau = RC$</li>
+    <li>Punto de corte: $\omega t_2 = \pi - \arctan(\omega CR)$</li>
+  </ul>
+
+  <h4>Efectos del Capacitor de Filtro</h4>
+  <div class="tbl-wrap">
+    <table>
+      <tr><th>Efecto</th><th>Resultado</th></tr>
+      <tr><td>Factor de ondulación $\Gamma$</td><td>↓ disminuye (bueno)</td></tr>
+      <tr><td>$V_o$ (componente CC)</td><td>↑ aumenta hacia $1{,}41\,V_L$</td></tr>
+      <tr><td>Ángulo conducción diodo</td><td>↓ disminuye</td></tr>
+      <tr><td>Corriente pico en diodo $I_{F,\text{pico}}$</td><td>↑ aumenta (mayor estrés)</td></tr>
+      <tr><td>TPI (media onda)</td><td>↑ duplica a $2{,}82\,V_L$</td></tr>
+    </table>
+  </div>
+
+  <h4>Curvas de Schade</h4>
+  <p>Permiten dimensionar el circuito rectificador-filtro gráficamente usando como variables:</p>
+  <ul>
+    <li>$\omega C R$ (producto normalizado)</li>
+    <li>$R_T/R$ (relación de regulación)</li>
+  </ul>
+  <div class="formula-box">
+    $$\Gamma \leq \Gamma_{\lim} \quad \Rightarrow \quad \text{de curva} \Rightarrow \quad \omega C R_{\min}$$
+    $$\omega C R \text{ en zona plana} \quad \Rightarrow \quad V_o/1{,}41\,V_L \text{ estabilizado}$$
+  </div>
+
+  <h4>Ejemplo de Diseño: $V_o = +12\,V$, $I_o = 300\,\text{mA}$, $\Gamma \leq 3\%$</h4>
+  <div class="formula-box green">
+    $$R = \frac{V_o}{I_o} = \frac{12}{0{,}3} = 40\,\Omega$$
+    <p>De curva Schade con $\Gamma=3\%$: $\omega C R \approx 40 \Rightarrow C = \frac{40}{2\pi \times 50 \times 40} \approx 3{,}2\,\text{mF}$</p>
+    <p>Transformador tipo puente: $V_L \geq V_o/0{,}90 = 13{,}3\,V_{ef}$</p>
+  </div>
+
+  <div class="callout warn">
+    ⚠️ Al encender la fuente con $C$ descargado, la corriente inicial queda limitada solo por $R_T$ del transformador. Para evitar destruir el diodo: $I_{F,\text{pico}} = 1{,}41\,V_L/R_T < I_{FM}$ del diodo.
+  </div>
+</div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════
+     DOM: EJERCICIOS
+══════════════════════════════════════════════════════ -->
+<section id="ejercicios">
+<div class="day-banner banner-d">
+  <div class="day-label">🟣 Domingo · 15 jun</div>
+  <h2>Ejercicios Resueltos — Semana 3</h2>
+</div>
+
+<div class="callout info">Todos los ejercicios tienen solución completa. ¡Intentá resolverlos antes de ver la respuesta!</div>
+
+<!-- EJ 1 -->
+<details class="exercise ex-a">
+  <summary><span class="ex-num">1</span><span>Par diferencial NMOS-CMOS: comparar ganancia con carga pasiva vs activa</span><span class="tag tag-med" style="margin-left:auto">Medio</span></summary>
+  <div class="exercise-body">
+    <p>Un par diferencial tiene $g_m = 2\,\text{mA/V}$, $r_{ds} = 50\,k\Omega$ para todos los transistores y $R_O = 200\,k\Omega$ (fuente de polarización).</p>
+    <p><strong>a)</strong> Calcule $A_{vd}$, $A_{vc}$ y CMRR para NMOS con carga drenaje-compuerta (pasiva).<br>
+    <strong>b)</strong> Calcule $A_{vd}$ para CMOS con espejo PMOS como carga activa.</p>
+    <details>
+      <summary style="color:var(--green);cursor:pointer;margin-top:12px">▶ Ver Solución</summary>
+      <div style="padding:14px 0">
+        <p><strong>a) NMOS carga pasiva:</strong></p>
+        <div class="formula-box">
+          $$R_{d1-2} = r_{ds} \| \frac{1}{g_m} = 50k \| 500 \approx 495\,\Omega \approx \frac{1}{g_m}$$
+          $$A_{vd} = \frac{1}{2}\,g_m \cdot R_{d1-2} = \frac{1}{2} \times 2m \times 495 \approx 0{,}495 \approx \frac{1}{2}$$
+          $$A_{vc} = \frac{g_m \cdot (1/g_m)}{1 + 2g_m R_O} = \frac{1}{1 + 2 \times 2m \times 200k} = \frac{1}{801} \approx 1{,}25 \times 10^{-3}$$
+          $$\text{CMRR} = \frac{A_{vd}}{A_{vc}} = \frac{0{,}5}{1{,}25 \times 10^{-3}} = 400 \approx 52\,\text{dB}$$
+        </div>
+        <p><strong>b) CMOS carga activa espejo:</strong></p>
+        <div class="formula-box green">
+          $$R_d = r_{ds,N} \| r_{ds,P} = 50k \| 50k = 25\,k\Omega$$
+          $$A_{vd} = g_m \cdot R_d = 2\,m \times 25\,k = 50 \quad (34\,\text{dB})$$
+          $$\text{Mejora: } 50/0{,}5 = 100\times \text{ vs carga pasiva}$$
+        </div>
+        <p class="callout tip">La carga activa CMOS multiplica la ganancia por 100 en este ejemplo.</p>
+      </div>
+    </details>
+  </div>
+</details>
+
+<!-- EJ 2 -->
+<details class="exercise ex-b">
+  <summary><span class="ex-num">2</span><span>Fuente Widlar: diseño de corriente pequeña</span><span class="tag tag-easy" style="margin-left:auto">Fácil</span></summary>
+  <div class="exercise-body">
+    <p>Diseñar una fuente Widlar con $V_{CC} = 15\,V$, $R = 14\,k\Omega$ para obtener $I_{C2} = 20\,\mu A$. Determinar $R_E$ y estimar la mejora en sensibilidad respecto a la espejo básica.</p>
+    <details>
+      <summary style="color:var(--green);cursor:pointer;margin-top:12px">▶ Ver Solución</summary>
+      <div style="padding:14px 0">
+        <div class="formula-box">
+          $$I_R \approx \frac{V_{CC} - V_{BE}}{R} = \frac{15 - 0{,}65}{14\,k} = 1{,}025\,\text{mA} \approx 1\,\text{mA}$$
+          $$V_T \ln\!\left(\frac{I_R}{I_{C2}}\right) = I_{C2} R_E$$
+          $$R_E = \frac{V_T \ln(I_R/I_{C2})}{I_{C2}} = \frac{26\,mV \times \ln(1m/20\mu)}{20\,\mu A}$$
+          $$R_E = \frac{26\,mV \times \ln(50)}{20\,\mu A} = \frac{26\,mV \times 3{,}912}{20\,\mu A} = \frac{101{,}7\,mV}{20\,\mu A} = 5{,}09\,k\Omega$$
+        </div>
+        <div class="formula-box green">
+          $$g_m R_E = 40 \times 20\,\mu A \times 5{,}09\,k = 4{,}07$$
+          $$S_{V_{CC}} = \frac{1}{1 + g_m R_E} = \frac{1}{5{,}07} = 0{,}197 \quad \text{(80,3\% mejor)}$$
+        </div>
+      </div>
+    </details>
+  </div>
+</details>
+
+<!-- EJ 3 -->
+<details class="exercise ex-a">
+  <summary><span class="ex-num">3</span><span>Fuente Wilson: cálculo de $R_o$ y comparación con espejo</span><span class="tag tag-med" style="margin-left:auto">Medio</span></summary>
+  <div class="exercise-body">
+    <p>Datos: $h_{FE} = h_{fe} = 80$, $I_{CQ} = 500\,\mu A$, $V_A = 50\,V$. Calcular $R_o$ para espejo básico, espejo mejorada y Wilson.</p>
+    <details>
+      <summary style="color:var(--green);cursor:pointer;margin-top:12px">▶ Ver Solución</summary>
+      <div style="padding:14px 0">
+        <div class="formula-box">
+          $$r_o = \frac{V_A}{I_{CQ}} = \frac{50}{500\,\mu A} = 100\,k\Omega$$
+          $$\text{Espejo básico: } R_o = r_o = 100\,k\Omega$$
+          $$\text{Espejo mejorada: } R_o = r_o = 100\,k\Omega \quad \text{(misma } R_o\text{, solo mejora error DC)}$$
+        </div>
+        <div class="formula-box green">
+          $$\text{Wilson: } R_o \approx \frac{h_{fe}\,r_o}{2} = \frac{80 \times 100\,k}{2} = 4\,M\Omega$$
+          $$\text{Mejora Wilson/Espejo} = \frac{4\,M}{100\,k} = 40\times$$
+        </div>
+      </div>
+    </details>
+  </div>
+</details>
+
+<!-- EJ 4 -->
+<details class="exercise ex-b">
+  <summary><span class="ex-num">4</span><span>Análisis 1ª etapa diferencial con carga activa</span><span class="tag tag-med" style="margin-left:auto">Medio</span></summary>
+  <div class="exercise-body">
+    <p>Diseñar una etapa diferencial BJT con carga activa espejo para obtener $A_{vd} = 2000$ y $R_{id} \geq 500\,k\Omega$. Usar $h_{FE} = 150$, $V_A = 80\,V$ (NPN y PNP), $V_{CC} = 15\,V$.</p>
+    <details>
+      <summary style="color:var(--green);cursor:pointer;margin-top:12px">▶ Ver Solución</summary>
+      <div style="padding:14px 0">
+        <div class="formula-box">
+          $$A_{vd} = g_m \cdot (r_{oN} \| r_{oP}) = g_m \cdot \frac{r_o}{2} \quad \text{si NPN=PNP}$$
+          $$g_m \cdot \frac{r_o}{2} = g_m \cdot \frac{V_A}{2\,I_C} = \frac{1}{2\eta} = 2000 \Rightarrow \eta = \frac{1}{4000}$$
+          $$I_C = \frac{\eta \cdot V_A \cdot g_m}{1} \Rightarrow \text{usar: } I_C = \frac{V_A}{2 \times 2000} = \frac{80}{4000} = 20\,\mu A$$
+        </div>
+        <div class="formula-box">
+          $$g_m = 40 I_C = 40 \times 20\,\mu A = 0{,}8\,\text{mA/V}$$
+          $$r_o = \frac{V_A}{I_C} = \frac{80}{20\,\mu} = 4\,M\Omega \quad R_d = \frac{r_o}{2} = 2\,M\Omega$$
+          $$A_{vd} = 0{,}8\,mA/V \times 2\,M\Omega = 1600 \quad (\text{un poco bajo})$$
+        </div>
+        <div class="formula-box green">
+          $$\text{Ajustando } I_C = 12\,\mu A: g_m = 0{,}48\,mA/V, r_o = 6{,}67\,M\Omega$$
+          $$A_{vd} = 0{,}48m \times 3{,}33M = 1600 \quad \Rightarrow I_C = 10\,\mu A$$
+          $$g_m = 0{,}4\,mA/V,\ r_o = 8\,M\Omega,\ R_d = 4\,M\Omega$$
+          $$A_{vd} = 0{,}4m \times 4M = 1600 \approx 2000 ✓ \quad R_{id} = 2h_{ie} = 2\frac{h_{fe}}{g_m} = 2 \times \frac{150}{0{,}4m} = 750\,k\Omega ✓$$
+        </div>
+      </div>
+    </details>
+  </div>
+</details>
+
+<!-- EJ 5 -->
+<details class="exercise ex-c">
+  <summary><span class="ex-num">5</span><span>Verificar PGB y SR del LM741</span><span class="tag tag-easy" style="margin-left:auto">Fácil</span></summary>
+  <div class="exercise-body">
+    <p>El LM741 tiene $I_{CQ1-2} = 9{,}5\,\mu A$ y $C_c = 30\,pF$. a) Calcule $G_{md}$, $F_u$ y SR. b) ¿Es posible amplificar sin distorsión una señal de $1\,\text{kHz}$ a $10\,V_P$?</p>
+    <details>
+      <summary style="color:var(--green);cursor:pointer;margin-top:12px">▶ Ver Solución</summary>
+      <div style="padding:14px 0">
+        <div class="formula-box">
+          $$G_{md} = \frac{I_{CQ}}{2V_T} = \frac{9{,}5\,\mu}{52\,mV} = 183\,\mu A/V \approx 190\,\mu A/V$$
+          $$F_u = \frac{G_{md}}{2\pi C_c} = \frac{190\,\mu}{6{,}28 \times 30p} = 1{,}007\,\text{MHz} \approx 1\,\text{MHz} ✓$$
+          $$\text{SR} = \frac{2\,I_{CQ}}{C_c} = \frac{2 \times 9{,}5\,\mu}{30p} = 0{,}633\,\text{V/}\mu\text{s}$$
+        </div>
+        <div class="formula-box red">
+          $$\text{SR requerido: } \text{SR}_{req} = 2\pi f V_P = 2\pi \times 1\,k \times 10 = 62{,}8\,\text{mV/}\mu\text{s}$$
+          $$\text{SR}_{req} = 0{,}063\,\text{V/}\mu\text{s} < \text{SR}_{741} = 0{,}633\,\text{V/}\mu\text{s} \quad ✓$$
+          $$\text{Sí es posible sin slew-rate limiting.}$$
+        </div>
+      </div>
+    </details>
+  </div>
+</details>
+
+<!-- EJ 6 -->
+<details class="exercise ex-a">
+  <summary><span class="ex-num">6</span><span>Rectificador de onda completa: diseño de transformador</span><span class="tag tag-med" style="margin-left:auto">Medio</span></summary>
+  <div class="exercise-body">
+    <p>Se necesita una fuente de $V_o = 24\,V_{CC}$ a $I_o = 1\,A$ con $R_T = 0$. Elegir entre rectificador bifásico de media onda y puente monofásico. Calcular: $V_L$, $\Gamma$, TPI y V.A.s para cada uno.</p>
+    <details>
+      <summary style="color:var(--green);cursor:pointer;margin-top:12px">▶ Ver Solución</summary>
+      <div style="padding:14px 0">
+        <div class="formula-box">
+          <p><strong>Ambos: Onda completa</strong> → $\Gamma = 48{,}2\%$, $f_r = 100\,\text{Hz}$</p>
+          <p><strong>Bifásico punto medio:</strong></p>
+          $$V_L = \frac{V_o}{0{,}90} = \frac{24}{0{,}90} = 26{,}7\,V_{ef} \quad \text{(por arrollamiento)}$$
+          $$\text{TPI} = 2{,}82 \times V_L = 2{,}82 \times 26{,}7 = 75{,}3\,V$$
+          $$\text{V.A.s} = 1{,}74 \times V_o \times I_o = 1{,}74 \times 24 \times 1 = 41{,}8\,VA$$
+        </div>
+        <div class="formula-box green">
+          <p><strong>Puente monofásico (MEJOR):</strong></p>
+          $$V_L = 26{,}7\,V_{ef} \quad \text{(igual)}$$
+          $$\text{TPI} = 1{,}41 \times V_L = 1{,}41 \times 26{,}7 = 37{,}6\,V \quad \text{(mitad)}$$
+          $$\text{V.A.s} = 1{,}23 \times V_o \times I_o = 1{,}23 \times 24 \times 1 = 29{,}5\,VA \quad \text{(menor transformador)}$$
+        </div>
+        <p>Conclusión: <strong>Puente monofásico</strong> → TPI mitad, transformador más pequeño, sin magnetización DC del núcleo.</p>
+      </div>
+    </details>
+  </div>
+</details>
+
+<!-- EJ 7 -->
+<details class="exercise ex-b">
+  <summary><span class="ex-num">7</span><span>Fuente espejo con $h_{FE}$ bajo: error y corrección</span><span class="tag tag-easy" style="margin-left:auto">Fácil</span></summary>
+  <div class="exercise-body">
+    <p>Fuente espejo con $h_{FE} = 20$, $I_R = 2\,mA$. a) Calcular $I_{C2}$ y el error %. b) ¿Cuánto mejora con espejo mejorada de 3 transistores?</p>
+    <details>
+      <summary style="color:var(--green);cursor:pointer;margin-top:12px">▶ Ver Solución</summary>
+      <div style="padding:14px 0">
+        <div class="formula-box">
+          $$\text{Espejo básico: } I_{C2} = \frac{I_R}{1 + 2/h_{FE}} = \frac{2\,mA}{1 + 0{,}1} = 1{,}818\,mA$$
+          $$\text{Error} = \frac{2/h_{FE}}{1+2/h_{FE}} = \frac{0{,}1}{1{,}1} = 9{,}09\%$$
+        </div>
+        <div class="formula-box green">
+          $$\text{Espejo mejorada: Error} \approx \frac{2}{h_{FE}^2} = \frac{2}{400} = 0{,}5\%$$
+          $$\text{Mejora: } \frac{9{,}09}{0{,}5} = 18\times$$
+          $$I_{C2,\text{mej}} \approx 2\,mA \times (1 - 0{,}005) = 1{,}990\,mA$$
+        </div>
+      </div>
+    </details>
+  </div>
+</details>
+
+<!-- EJ 8 -->
+<details class="exercise ex-d">
+  <summary><span class="ex-num">8</span><span>Cascode Amplificador: análisis estático y dinámico</span><span class="tag tag-hard" style="margin-left:auto">Difícil</span></summary>
+  <div class="exercise-body">
+    <p>Circuito cascode: $V_{CC}=15\,V$, $R_1=82\,k$, $R_2=56\,k$, $R_3=33\,k$, $R_E=2{,}2\,k$, $R_{C1}=1\,k$, $R_{C2}=3{,}8\,k$, $R_L=5\,k$. Transistores CA3096 con $h_{FE}=100$, $h_{ie}=3{,}5\,k$, $r_o=1/h_{oe}=64\,k$. Calcular: $I_{CQ}$, $A_V$, $R_i$, $R_o$.</p>
+    <details>
+      <summary style="color:var(--green);cursor:pointer;margin-top:12px">▶ Ver Solución</summary>
+      <div style="padding:14px 0">
+        <div class="formula-box">
+          <p><strong>DC:</strong></p>
+          $$V_{B1T} = 15 \times \frac{33}{82+56+33} = 2{,}9\,V \quad V_{E1} = 2{,}2\,V$$
+          $$I_{CQ1} = I_{CQ2} = \frac{2{,}9-0{,}7}{2{,}2k} = 1\,mA$$
+          $$V_{B2T} = 15 \times \frac{56+33}{171} = 7{,}8\,V \quad V_{E2} = 7{,}1\,V$$
+          $$V_{CEQ1} = 7{,}1 - 1\,mA\times 1k - 2{,}2 = 3{,}9\,V \quad V_{CEQ2} = 15 - 1m\times 3{,}8k - 7{,}1 = 4{,}1\,V$$
+        </div>
+        <div class="formula-box green">
+          <p><strong>Dinámico (T1: EC, T2: BC):</strong></p>
+          $$g_m = 40\,I_C = 40\,mA/V \quad R_d = R_{C2}\|R_L = 3{,}8k\|5k = 2{,}14\,k\Omega$$
+          $$A_V \approx -g_m R_d = -40m \times 2{,}14k = -85{,}6$$
+          $$R_i \approx h_{ie1} + h_{fe}R_{E,\text{des}} = R_{id}\,\text{(EC 1)} \approx 3{,}5\,k\Omega$$
+          $$R_o \approx r_{o2} \gg R_{C2} \quad \Rightarrow R_o \approx R_{C2} = 3{,}8\,k\Omega$$
+        </div>
+      </div>
+    </details>
+  </div>
+</details>
+
+<!-- EJ 9 -->
+<details class="exercise ex-c">
+  <summary><span class="ex-num">9</span><span>Filtro capacitivo: calcular C para $\Gamma = 5\%$</span><span class="tag tag-med" style="margin-left:auto">Medio</span></summary>
+  <div class="exercise-body">
+    <p>Fuente onda completa (puente), $V_o = 12\,V$, $I_o = 500\,mA$, $R_T \approx 0$, $\Gamma_{\max} = 5\%$, $f = 50\,Hz$. Determinar la capacidad mínima del filtro.</p>
+    <details>
+      <summary style="color:var(--green);cursor:pointer;margin-top:12px">▶ Ver Solución</summary>
+      <div style="padding:14px 0">
+        <div class="formula-box">
+          $$R = \frac{V_o}{I_o} = \frac{12}{0{,}5} = 24\,\Omega$$
+          $$\omega = 2\pi f = 2\pi \times 50 = 314\,\text{rad/s}$$
+        </div>
+        <p>De curvas de Schade para onda completa, $R_T/R \approx 0$, $\Gamma = 5\%$: $\omega C R \approx 25$</p>
+        <div class="formula-box green">
+          $$C = \frac{25}{\omega R} = \frac{25}{314 \times 24} = \frac{25}{7536} = 3{,}32\,\text{mF}$$
+          $$\text{Comercial: } C = 3{,}3\,mF \text{ (o } 2\times1{,}65\,mF\text{ en paralelo)}$$
+          $$V_L = V_o/0{,}90 = 13{,}3\,V_{ef} \Rightarrow V_{C,\text{trabajo}} = 1{,}41 \times 13{,}3 \approx 19\,V \Rightarrow \text{usar } C \text{ 25V}$$
+        </div>
+      </div>
+    </details>
+  </div>
+</details>
+
+<!-- EJ 10 -->
+<details class="exercise ex-d">
+  <summary><span class="ex-num">10</span><span>LM741: ganancia de lazo cerrado y margen de fase</span><span class="tag tag-hard" style="margin-left:auto">Difícil</span></summary>
+  <div class="exercise-body">
+    <p>El LM741 tiene $A_{OL} = 10^5$, $F_u = 1\,\text{MHz}$ (polo dominante a $10\,\text{Hz}$). Se configura como amplificador inversor con $R_1 = 1\,k\Omega$ y $R_f = 100\,k\Omega$. Calcular: a) $A_{CL}$ ideal, b) frecuencia de cruce de ganancia, c) ancho de banda a $-3\,\text{dB}$.</p>
+    <details>
+      <summary style="color:var(--green);cursor:pointer;margin-top:12px">▶ Ver Solución</summary>
+      <div style="padding:14px 0">
+        <div class="formula-box">
+          $$A_{CL,\text{ideal}} = -\frac{R_f}{R_1} = -\frac{100k}{1k} = -100 \quad (40\,\text{dB})$$
+          $$\beta = \frac{R_1}{R_1 + R_f} = \frac{1k}{101k} \approx \frac{1}{100}$$
+        </div>
+        <div class="formula-box green">
+          $$\text{Ancho de banda: } BW = \frac{F_u}{|A_{CL}|} = \frac{1\,\text{MHz}}{100} = 10\,\text{kHz}$$
+          $$f_{-3dB} = BW = 10\,\text{kHz}$$
+        </div>
+        <div class="formula-box">
+          $$\text{Frecuencia de cruce: donde }|A_{OL}(f)| = 1/\beta = 100$$
+          $$f_c = F_u / (1/\beta) = 1\,MHz / 100 = 10\,kHz$$
+          $$\text{Margen de fase} \approx 90° - \arctan(f_c/f_{polo}) = 90° - \arctan(10k/10) \approx 90° - 89{,}9° \approx 45°$$
+        </div>
+        <div class="callout tip">💡 Regla de oro: $BW_{CL} = F_u / |A_{CL}|$. A mayor ganancia → menor ancho de banda. El 741 compensado tiene ~45° de margen de fase para cualquier ganancia ≥ 1.</div>
+      </div>
+    </details>
+  </div>
+</details>
+
+<div class="sep"></div>
+
+<div class="card">
+  <h3>📋 Resumen de Fórmulas Clave — Semana 3</h3>
+  <div class="grid-2">
+    <div>
+      <h4>Amplificador Diferencial</h4>
+      <div class="formula-box">
+        $G_{md} = g_m/2$ | $R_{id} = 2h_{ie}$ (simple)<br>
+        $G_{md,741} = g_m/2$, $R_{id,741} = 4h_{ie}$<br>
+        $A_{vd} = G_{md} \cdot R_d$<br>
+        $F_u = G_{md}/(2\pi C_c)$<br>
+        $SR = 2I_{CQ}/C_c$<br>
+        $A_{vd,CMOS} = g_m(r_{dsN}\|r_{dsP})$
+      </div>
+    </div>
+    <div>
+      <h4>Fuentes de Corriente</h4>
+      <div class="formula-box">
+        Espejo: error $2/h_{FE}$, $R_o = r_o$<br>
+        Mejorada: error $2/h_{FE}^2$, $R_o = r_o$<br>
+        Widlar: $V_T\ln(I_1/I_2) = I_2 R_E$<br>
+        Wilson: $R_o \approx h_{fe}r_o/2$<br>
+        Cascode: $R_o \approx h_{fe}r_o/2$
+      </div>
+    </div>
+    <div>
+      <h4>LM741</h4>
+      <div class="formula-box">
+        1ª etapa: $A_{vd}^{(1)} = 570$<br>
+        2ª etapa: $A_{V2} = -454$<br>
+        $A_{OL} = 108\,dB$, $F_u = 1\,MHz$<br>
+        $SR = 0{,}63\,V/\mu s$, $R_o = 287\,\Omega$
+      </div>
+    </div>
+    <div>
+      <h4>Fuentes de Alimentación</h4>
+      <div class="formula-box">
+        MO: $V_o=0{,}45V_L$, $\Gamma=121\%$<br>
+        OC: $V_o=0{,}90V_L$, $\Gamma=48\%$<br>
+        Puente: TPI $= 1{,}41V_L$, FU=81,5%<br>
+        $\Gamma = \sqrt{(V_{ef}/V_o)^2-1}$
+      </div>
+    </div>
+  </div>
+</div>
+
+</section>
+</main>
+
+<script>
+// Scroll-spy
+const links = document.querySelectorAll('.nav-link');
+// ── CHECKLIST ──
+const CL_KEY = 'ea1_s3_cl';
+function clLoad(){
+  const d=JSON.parse(localStorage.getItem(CL_KEY)||'{}');
+  document.querySelectorAll('#cl-grid input[type=checkbox]').forEach(cb=>{
+    cb.checked=!!d[cb.dataset.key];
+    cb.closest('.cl-item').classList.toggle('done',cb.checked);
+  });
+  clUpdate();
+}
+function clSave(){
+  const d={};
+  document.querySelectorAll('#cl-grid input[type=checkbox]').forEach(cb=>{
+    d[cb.dataset.key]=cb.checked;
+    cb.closest('.cl-item').classList.toggle('done',cb.checked);
+  });
+  localStorage.setItem(CL_KEY,JSON.stringify(d));
+  clUpdate();
+}
+function clUpdate(){
+  const cbs=[...document.querySelectorAll('#cl-grid input[type=checkbox]')];
+  const done=cbs.filter(c=>c.checked).length;
+  const total=cbs.length;
+  document.getElementById('cl-bar').style.width=(total?done/total*100:0)+'%';
+  document.getElementById('cl-pct').textContent=done+' / '+total+' completados';
+  clGlobal();
+}
+function clGlobal(){
+  const cfg=[{key:'ea1_s1_cl',total:13},{key:'ea1_s2_cl',total:13},{key:'ea1_s3_cl',total:14},{key:'ea1_s4_cl',total:16}];
+  let done=0,total=0;
+  cfg.forEach(c=>{const d=JSON.parse(localStorage.getItem(c.key)||'{}');done+=Object.values(d).filter(v=>v).length;total+=c.total;});
+  const pct=Math.round(done/total*100);
+  document.getElementById('cl-bar-global').style.width=pct+'%';
+  document.getElementById('cl-pct-global').textContent=done+' / '+total+' completados — '+pct+'%';
+}
+function clToggle(){
+  const b=document.getElementById('cl-body');
+  const btn=document.getElementById('cl-btn');
+  b.style.display=b.style.display==='none'?'block':'none';
+  btn.classList.toggle('open',b.style.display!=='none');
+}
+clLoad();
+
+// ── MOBILE SIDEBAR ──
+function toggleSidebar(){
+  const s=document.getElementById('sidebar');
+  const o=document.getElementById('overlay');
+  const open=s.classList.toggle('open');
+  o.classList.toggle('open',open);
+  document.body.style.overflow=open?'hidden':'';
+}
+function closeSidebar(){
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('open');
+  document.body.style.overflow='';
+}
+document.querySelectorAll('#sidebar a').forEach(a=>{
+  a.addEventListener('click',()=>{ if(window.innerWidth<=768) closeSidebar(); });
+});
+
+const sections = [...document.querySelectorAll('[id]')];
+const obs = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      links.forEach(l=>{
+        l.classList.toggle('active', l.getAttribute('href')==='#'+e.target.id);
+      });
+    }
+  });
+},{threshold:0.3,rootMargin:'-60px 0px -50% 0px'});
+sections.forEach(s=>obs.observe(s));
+</script>
+</body>
+</html>

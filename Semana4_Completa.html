@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EA1 — Semana 4: Multietapas · OpAmps · Fuentes · Simulacros</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'], ['\\(','\\)']], displayMath: [['$$','$$']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<style>
+:root {
+  --bg:       #0d1117;
+  --surface:  #161b22;
+  --surface2: #21262d;
+  --border:   #30363d;
+  --text:     #e6edf3;
+  --muted:    #8b949e;
+  --day-a:    #f85149;   /* Lun-Mar  Multietapas */
+  --day-b:    #d29922;   /* Mié      OpAmps       */
+  --day-c:    #3fb950;   /* Jue-Vie  Fuentes      */
+  --day-d:    #bc8cff;   /* Sáb-Dom  Simulacros   */
+  --accent:   #58a6ff;
+  --warn:     #e3b341;
+  --ok:       #3fb950;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:'Segoe UI',system-ui,sans-serif;
+  display:flex;min-height:100vh;
+}
+/* SIDEBAR */
+nav#sidebar{
+  width:230px;min-width:230px;
+  background:var(--surface);border-right:1px solid var(--border);
+  padding:1.2rem .8rem;position:sticky;top:0;height:100vh;overflow-y:auto;
+  flex-shrink:0;
+}
+nav#sidebar h2{font-size:.7rem;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;margin-bottom:.8rem}
+nav#sidebar a{
+  display:block;padding:.35rem .6rem;border-radius:6px;font-size:.82rem;
+  color:var(--muted);text-decoration:none;transition:all .15s;line-height:1.3;
+}
+nav#sidebar a:hover,nav#sidebar a.active{background:var(--surface2);color:var(--text)}
+nav#sidebar .sep{height:1px;background:var(--border);margin:.5rem 0}
+/* MAIN */
+main{flex:1;padding:2rem 2.5rem;max-width:1100px}
+h1.page-title{font-size:1.7rem;font-weight:700;margin-bottom:.3rem}
+.subtitle{color:var(--muted);font-size:.9rem;margin-bottom:2.5rem}
+/* SECTION HEADERS */
+.day-header{
+  display:flex;align-items:center;gap:.8rem;
+  padding:.9rem 1.2rem;border-radius:10px;margin-bottom:1.2rem;
+  font-size:1.15rem;font-weight:700;
+}
+.day-header .badge{
+  font-size:.7rem;padding:.25rem .6rem;border-radius:20px;
+  font-weight:600;letter-spacing:.05em;opacity:.85;
+}
+/* CARDS */
+.card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:10px;padding:1.3rem 1.5rem;margin-bottom:1.2rem;
+}
+.card h3{font-size:1rem;font-weight:600;margin-bottom:.8rem;display:flex;align-items:center;gap:.5rem}
+.card h4{font-size:.9rem;font-weight:600;color:var(--accent);margin:.9rem 0 .4rem}
+/* FORMULA BOX */
+.formula-box{
+  background:var(--surface2);border-left:3px solid var(--accent);
+  border-radius:6px;padding:.8rem 1.1rem;margin:.6rem 0;
+  font-size:.92rem;
+}
+.formula-box.red{border-color:var(--day-a)}
+.formula-box.yellow{border-color:var(--day-b)}
+.formula-box.green{border-color:var(--day-c)}
+.formula-box.purple{border-color:var(--day-d)}
+/* CALLOUT */
+.callout{
+  border-radius:8px;padding:.75rem 1rem;margin:.7rem 0;
+  font-size:.875rem;display:flex;gap:.7rem;align-items:flex-start;
+}
+.callout.warn{background:#e3b34118;border:1px solid #e3b34140;color:#e3b341}
+.callout.info{background:#58a6ff18;border:1px solid #58a6ff40;color:#79c0ff}
+.callout.ok  {background:#3fb95018;border:1px solid #3fb95040;color:#56d364}
+.callout.red {background:#f8514918;border:1px solid #f8514940;color:#ff7b72}
+.callout .icon{font-size:1.1rem;line-height:1}
+/* EXERCISE */
+details.exercise{
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:8px;margin:.7rem 0;overflow:hidden;
+}
+details.exercise summary{
+  padding:.75rem 1rem;cursor:pointer;font-weight:600;font-size:.9rem;
+  list-style:none;display:flex;align-items:center;gap:.6rem;
+}
+details.exercise summary::-webkit-details-marker{display:none}
+details.exercise summary::before{content:'▶';font-size:.65rem;transition:transform .2s;color:var(--accent)}
+details.exercise[open] summary::before{transform:rotate(90deg)}
+details.exercise .sol{padding:.8rem 1.2rem;border-top:1px solid var(--border);font-size:.875rem;line-height:1.6}
+/* TABLE */
+.tbl-wrap{overflow-x:auto;margin:.8rem 0}
+table{border-collapse:collapse;width:100%;font-size:.83rem}
+th{background:var(--surface2);padding:.5rem .8rem;text-align:left;border:1px solid var(--border);font-weight:600}
+td{padding:.45rem .8rem;border:1px solid var(--border);vertical-align:top}
+tr:nth-child(even) td{background:#ffffff06}
+/* GRID */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.8rem}
+@media(max-width:900px){.grid2,.grid3{grid-template-columns:1fr}}
+
+/* ── HAMBURGER & OVERLAY ── */
+.ham-btn{
+  display:none;position:fixed;top:12px;left:12px;z-index:300;
+  background:var(--surface);border:1px solid var(--border);border-radius:8px;
+  padding:8px 12px;cursor:pointer;font-size:1.15rem;line-height:1;
+  color:var(--text);box-shadow:0 2px 8px #0006;
+}
+.overlay{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);
+  z-index:150;opacity:0;transition:opacity .25s;pointer-events:none;
+}
+.overlay.open{opacity:1;pointer-events:auto;}
+
+@media(max-width:768px){
+  .ham-btn { display:block; }
+  .overlay { display:block; }
+  nav#sidebar {
+    position:fixed !important;top:0;left:0;z-index:200;
+    transform:translateX(-250px);transition:transform .25s ease;
+  }
+  nav#sidebar.open { transform:translateX(0); }
+  main {
+    padding:3.5rem 1rem 4rem !important;
+    max-width:100% !important;
+  }
+  h1.page-title{font-size:1.4rem !important}
+  .grid2,.grid3{grid-template-columns:1fr !important}
+  .cl-grid{grid-template-columns:1fr !important}
+  .day-header{flex-wrap:wrap;gap:.4rem;}
+  .tbl-wrap{font-size:.8rem;}
+}
+/* CIRCUIT SVG CONTAINER */
+.circuit-wrap{
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:8px;padding:1rem;margin:.8rem 0;text-align:center;
+}
+.circuit-wrap figcaption{font-size:.78rem;color:var(--muted);margin-top:.5rem}
+svg.ckt{max-width:100%;height:auto}
+/* STEP */
+.step{display:flex;gap:.7rem;margin:.4rem 0;align-items:flex-start}
+.step .num{
+  min-width:1.6rem;height:1.6rem;border-radius:50%;
+  background:var(--accent);color:#000;font-size:.73rem;
+  font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+/* COLOR ACCENTS */
+.a{color:var(--day-a)} .b{color:var(--day-b)} .c{color:var(--day-c)} .d{color:var(--day-d)}
+.acc{color:var(--accent)}
+section{margin-bottom:3rem;scroll-margin-top:1rem}
+
+/* ── CHECKLIST PANEL ── */
+.cl-panel{background:var(--surface);border:1px solid var(--border);border-radius:10px;margin-bottom:2rem;overflow:hidden}
+.cl-header{display:flex;justify-content:space-between;align-items:center;padding:.9rem 1.2rem;cursor:pointer;border-bottom:1px solid var(--border)}
+.cl-header span{font-weight:700;font-size:.9rem}
+.cl-btn{background:none;border:none;color:var(--muted);font-size:1rem;cursor:pointer;transition:transform .2s;padding:0 .3rem}
+.cl-btn.open{transform:rotate(180deg)}
+.cl-body{padding:1rem 1.2rem}
+.cl-bar-wrap{background:var(--surface2);border-radius:20px;height:8px;margin:.4rem 0 .3rem;overflow:hidden}
+.cl-bar-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,var(--accent),var(--ok));width:0%;transition:width .5s ease}
+.cl-pct{font-size:.78rem;color:var(--muted);margin-bottom:.8rem;display:block}
+.cl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.3rem}
+.cl-item{display:flex;align-items:center;gap:.5rem;padding:.3rem .5rem;border-radius:6px;cursor:pointer;transition:background .12s}
+.cl-item:hover{background:var(--surface2)}
+.cl-item input[type=checkbox]{accent-color:var(--accent);width:14px;height:14px;cursor:pointer;flex-shrink:0}
+.cl-item label{font-size:.82rem;cursor:pointer;line-height:1.3;color:var(--muted)}
+.cl-item.done label{text-decoration:line-through;opacity:.4}
+
+/* ── VOLVER AL INICIO + GLOBAL LABEL ── */
+.back-home{display:block;padding:.5rem .6rem;border-radius:6px;font-size:.82rem;
+  color:var(--muted);text-decoration:none;transition:all .15s;margin-top:.5rem;}
+.back-home:hover{background:var(--surface2);color:var(--text)}
+.cl-global-label{font-size:.75rem;color:var(--muted);margin:.6rem 0 .2rem;display:block;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+</style>
+</head>
+<body>
+<button class="ham-btn" id="ham-btn" onclick="toggleSidebar()" aria-label="Menú">☰</button>
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<!-- SIDEBAR -->
+<nav id="sidebar">
+  <h2>Semana 4</h2>
+  <a href="#multietapas">🔴 Lun–Mar: Multietapas</a>
+  <a href="#darlington">↳ Darlington</a>
+  <a href="#cascode">↳ Cascode</a>
+  <a href="#741-2da">↳ 741 — 2ª etapa</a>
+  <div class="sep"></div>
+  <a href="#opamps">🟡 Mié: OpAmps</a>
+  <a href="#op-inversor">↳ Inversor</a>
+  <a href="#op-noinv">↳ No inversor</a>
+  <a href="#op-int-dif">↳ Integrador/Difer.</a>
+  <a href="#op-offset">↳ Offset & CMRR</a>
+  <div class="sep"></div>
+  <a href="#fuentes">🟢 Jue–Vie: Fuentes</a>
+  <a href="#rect">↳ Rectificadores</a>
+  <a href="#filtro-c">↳ Filtro capacitivo</a>
+  <a href="#reguladores">↳ Reguladores</a>
+  <div class="sep"></div>
+  <a href="#simulacros">🟣 Sáb–Dom: Simulacros</a>
+  <a href="#ej1">↳ Ej 1: Multietapa BJT</a>
+  <a href="#ej2">↳ Ej 2: Dif MOSFET</a>
+  <a href="#ej3">↳ Ej 3: OpAmp</a>
+  <a href="#ej4">↳ Ej 4: Fuente Completa</a>
+  <a href="#formulas">📋 Fórmulas Rápidas</a>
+  <div class="sep"></div>
+  <a href="index.html" class="back-home">← Volver al inicio</a>
+</nav>
+
+<!-- MAIN -->
+<main>
+<h1 class="page-title">⚡ Semana 4 — EA1</h1>
+<p class="subtitle">16–24 junio · Multietapas · Amplificadores Operacionales · Fuentes de Alimentación · Simulacros Finales</p>
+
+<!-- CHECKLIST DE PROGRESO -->
+<div class="cl-panel" id="cl-panel">
+  <div class="cl-header" onclick="clToggle()">
+    <span>📋 Mi progreso — Semana 4</span>
+    <button class="cl-btn" id="cl-btn">▾</button>
+  </div>
+  <div class="cl-body" id="cl-body">
+    <div class="cl-bar-wrap"><div class="cl-bar-fill" id="cl-bar"></div></div>
+    <span class="cl-pct" id="cl-pct">0 / 16 completados</span>
+    <span class="cl-global-label">🌎 Progreso general (4 semanas)</span>
+    <div class="cl-bar-wrap"><div class="cl-bar-fill" style="background:linear-gradient(90deg,#58a6ff,#3fb950,#d29922,#bc8cff)" id="cl-bar-global"></div></div>
+    <span class="cl-pct" id="cl-pct-global">calculando...</span>
+    <div class="cl-grid" id="cl-grid">
+      <div class="cl-item"><input type="checkbox" data-key="s4t1" onchange="clSave()"><label>Multietapas acoplamiento RC</label></div>
+      <div class="cl-item"><input type="checkbox" data-key="s4t2" onchange="clSave()"><label>Multietapas acoplamiento directo</label></div>
+      <div class="cl-item"><input type="checkbox" data-key="s4t3" onchange="clSave()"><label>Par Darlington</label></div>
+      <div class="cl-item"><input type="checkbox" data-key="s4t4" onchange="clSave()"><label>Configuración Cascode</label></div>
+      <div class="cl-item"><input type="checkbox" data-key="s4t5" onchange="clSave()"><label>LM741 — 2ª etapa (Gmd2, AOL)</label></div>
+      <div class="cl-item"><input type="checkbox" data-key="s4t6" onchange="clSave()"><label>OpAmp inversor</label></div>
+      <div class="cl-item"><input type="checkbox" data-key="s4t7" onchange="clSave()"><label>OpAmp no inversor</label></div>
+      <div class="cl-item"><input type="checkbox" data-key="s4t8" onchange="clSave()"><label>Integrador y diferenciador</label></div>
+      <div class="cl-item"><input type="checkbox" data-key="s4t9" onchange="clSave()"><label>Offset Vio e Iio</label></div>
+      <div class="cl-item"><input type="checkbox" data-key="s4t10" onchange="clSave()"><label>CMRR del OpAmp</label></div>
+      <div class="cl-item"><input type="checkbox" data-key="s4t11" onchange="clSave()"><label>Rectificadores MO/OC/Puente</label></div>
+      <div class="cl-item"><input type="checkbox" data-key="s4t12" onchange="clSave()"><label>Filtro capacitivo + Schade</label></div>
+      <div class="cl-item"><input type="checkbox" data-key="s4t13" onchange="clSave()"><label>Regulador Zener</label></div>
+      <div class="cl-item"><input type="checkbox" data-key="s4t14" onchange="clSave()"><label>Regulador con BJT</label></div>
+      <div class="cl-item"><input type="checkbox" data-key="s4t15" onchange="clSave()"><label>Simulacro P1: Multietapa BJT</label></div>
+      <div class="cl-item"><input type="checkbox" data-key="s4t16" onchange="clSave()"><label>Simulacro P2/P3: Dif+OpAmp+Fuente</label></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- LUN–MAR: MULTIETAPAS -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section id="multietapas">
+<div class="day-header" style="background:#f8514912;border:1px solid #f8514930;color:var(--day-a)">
+  <span>🔴</span>
+  <span>Lunes–Martes: Multietapas</span>
+  <span class="badge" style="background:#f8514930">Siempre cae 🟡</span>
+</div>
+
+<div class="card">
+  <h3>⛓️ Concepto General — Cascada de Etapas</h3>
+  <p style="font-size:.88rem;color:var(--muted);margin-bottom:.8rem">
+    Una multietapa conecta N amplificadores en cascada. La ganancia total es el producto de las ganancias individuales <strong>considerando la carga de entrada de cada etapa siguiente</strong>.
+  </p>
+
+  <div class="formula-box red">
+    $$A_{vT} = A_{v1} \times A_{v2} \times \cdots \times A_{vN}$$
+    $$A_{vT}[\text{dB}] = A_{v1}[\text{dB}] + A_{v2}[\text{dB}] + \cdots$$
+  </div>
+
+  <div class="callout warn">
+    <span class="icon">⚠️</span>
+    <span><strong>Carga real de etapa 1:</strong> $R_{carga\_real} = R_{C1} \| R_{i2}$ donde $R_{i2}$ es la resistencia de entrada de la 2ª etapa. Nunca calcular $A_{v1}$ sin incluir $R_{i2}$.</span>
+  </div>
+
+  <div class="grid2">
+    <div>
+      <h4>Acoplamiento RC (AC-coupled)</h4>
+      <ul style="font-size:.85rem;padding-left:1.2rem;line-height:2">
+        <li>Capacitor de acoplamiento $C_B$ entre etapas</li>
+        <li>Separa los puntos Q de cada etapa → <strong>diseño independiente</strong></li>
+        <li>Introduce polo a baja frecuencia: $f_L = \frac{1}{2\pi C_B (R_{o1}+R_{i2})}$</li>
+        <li>Cada etapa puede tener su propio $V_{CC}$</li>
+        <li>No amplifica componente DC (offset)</li>
+      </ul>
+    </div>
+    <div>
+      <h4>Acoplamiento Directo (DC-coupled)</h4>
+      <ul style="font-size:.85rem;padding-left:1.2rem;line-height:2">
+        <li>Salida de etapa 1 conectada directamente a entrada de etapa 2</li>
+        <li>Respuesta desde DC → amplifica señales lentas</li>
+        <li>Los niveles DC se <strong>acumulan</strong> → requiere desplazamiento de nivel</li>
+        <li>Base del LM741 y la mayoría de CI</li>
+        <li>Problema: deriva térmica (offset se amplifica)</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- SVG: multietapa RC -->
+  <div class="circuit-wrap">
+    <svg class="ckt" width="560" height="130" viewBox="0 0 560 130">
+      <style>.w{stroke:#8b949e;stroke-width:1.5;fill:none}.lbl{fill:#e6edf3;font-size:11px;font-family:monospace}.muted{fill:#8b949e;font-size:10px}</style>
+      <!-- Etapa 1 box -->
+      <rect x="10" y="40" width="130" height="50" rx="6" fill="#21262d" stroke="#f85149" stroke-width="1.5"/>
+      <text x="75" y="62" class="lbl" text-anchor="middle">Amp 1 (EC)</text>
+      <text x="75" y="76" class="muted" text-anchor="middle">Av1, Ro1, Ri1</text>
+      <!-- Wire in -->
+      <line x1="0" y1="65" x2="10" y2="65" class="w"/>
+      <text x="2" y="60" class="muted">vin</text>
+      <!-- Capacitor CB -->
+      <line x1="140" y1="65" x2="165" y2="65" class="w"/>
+      <line x1="168" y1="55" x2="168" y2="75" stroke="#d29922" stroke-width="2.5"/>
+      <line x1="173" y1="55" x2="173" y2="75" stroke="#d29922" stroke-width="2.5"/>
+      <line x1="173" y1="65" x2="198" y2="65" class="w"/>
+      <text x="168" y="90" class="muted" text-anchor="middle">CB</text>
+      <!-- Etapa 2 box -->
+      <rect x="200" y="40" width="130" height="50" rx="6" fill="#21262d" stroke="#f85149" stroke-width="1.5"/>
+      <text x="265" y="62" class="lbl" text-anchor="middle">Amp 2 (EC)</text>
+      <text x="265" y="76" class="muted" text-anchor="middle">Av2, Ro2, Ri2</text>
+      <!-- Capacitor CB2 -->
+      <line x1="330" y1="65" x2="355" y2="65" class="w"/>
+      <line x1="358" y1="55" x2="358" y2="75" stroke="#d29922" stroke-width="2.5"/>
+      <line x1="363" y1="55" x2="363" y2="75" stroke="#d29922" stroke-width="2.5"/>
+      <line x1="363" y1="65" x2="388" y2="65" class="w"/>
+      <!-- Etapa 3 box -->
+      <rect x="390" y="40" width="130" height="50" rx="6" fill="#21262d" stroke="#f85149" stroke-width="1.5"/>
+      <text x="455" y="62" class="lbl" text-anchor="middle">Amp 3 (CC)</text>
+      <text x="455" y="76" class="muted" text-anchor="middle">Av3≈1, Ro3↓</text>
+      <line x1="520" y1="65" x2="555" y2="65" class="w"/>
+      <text x="536" y="60" class="muted">vout</text>
+      <!-- Labels -->
+      <text x="75" y="110" class="muted" text-anchor="middle" fill="#f85149">Ri1 alta</text>
+      <text x="265" y="110" class="muted" text-anchor="middle">carga ← Ri2</text>
+      <text x="455" y="110" class="muted" text-anchor="middle" fill="#3fb950">Ro bajo</text>
+    </svg>
+    <figcaption>Multietapa RC: EC → EC → CC (seguidor de emisor para bajar Ro)</figcaption>
+  </div>
+</div>
+
+<!-- DARLINGTON -->
+<div class="card" id="darlington">
+  <h3>🔗 Par Darlington</h3>
+  <p style="font-size:.85rem;color:var(--muted);margin-bottom:.7rem">
+    Dos transistores NPN en cascada directa (emisor de T1 → base de T2). Equivale a un BJT con β muy alto. Muy usado en etapas de salida y seguidor de alta impedancia.
+  </p>
+
+  <div class="circuit-wrap">
+    <svg class="ckt" width="400" height="200" viewBox="0 0 400 200">
+      <!-- T1 NPN -->
+      <line x1="120" y1="60" x2="150" y2="60" class="w"/>
+      <line x1="150" y1="40" x2="150" y2="100" class="w"/>
+      <line x1="150" y1="60" x2="185" y2="40" class="w"/>
+      <line x1="185" y1="40" x2="185" y2="10" class="w"/>
+      <line x1="150" y1="70" x2="185" y2="90" class="w"/>
+      <!-- Arrow on E1 -->
+      <polygon points="185,90 177,82 183,77" fill="#8b949e"/>
+      <text x="105" y="64" class="lbl">B1</text>
+      <text x="188" y="15" class="lbl">C1</text>
+      <text x="188" y="98" class="lbl">E1→B2</text>
+      <text x="155" y="58" class="muted">T1</text>
+      <!-- T2 NPN -->
+      <line x1="185" y1="95" x2="215" y2="95" class="w"/>
+      <line x1="215" y1="75" x2="215" y2="140" class="w"/>
+      <line x1="215" y1="95" x2="250" y2="75" class="w"/>
+      <line x1="250" y1="75" x2="250" y2="10" class="w"/>
+      <line x1="215" y1="110" x2="250" y2="130" class="w"/>
+      <!-- Arrow on E2 -->
+      <polygon points="250,130 242,122 248,117" fill="#8b949e"/>
+      <text x="253" y="15" class="lbl">C2</text>
+      <text x="253" y="138" class="lbl">E2 (salida)</text>
+      <text x="220" y="93" class="muted">T2</text>
+      <!-- Connect C1 to C2 -->
+      <line x1="185" y1="10" x2="250" y2="10" class="w"/>
+      <!-- VCC -->
+      <line x1="215" y1="10" x2="215" y2="0" class="w"/>
+      <text x="210" y="9" class="muted">VCC</text>
+      <!-- Formulas -->
+      <rect x="290" y="40" width="100" height="110" rx="6" fill="#21262d" stroke="#30363d"/>
+      <text x="340" y="60" class="lbl" text-anchor="middle" fill="#f85149">Darlington</text>
+      <text x="340" y="80" class="muted" text-anchor="middle">hFE≈hFE1·hFE2</text>
+      <text x="340" y="96" class="muted" text-anchor="middle">VBE=2·0.6=1.2V</text>
+      <text x="340" y="112" class="muted" text-anchor="middle">Ri=hFE1·hFE2·RE</text>
+      <text x="340" y="128" class="muted" text-anchor="middle">Ro≈2/gm</text>
+    </svg>
+    <figcaption>Par Darlington NPN: muy alta β, VBE efectivo = 1.2 V</figcaption>
+  </div>
+
+  <div class="grid2">
+    <div class="formula-box red">
+      <strong>Parámetros equivalentes:</strong><br>
+      $h_{FE_{eq}} \approx h_{FE1} \cdot h_{FE2}$<br>
+      $V_{BE_{eq}} = 2 \times 0{,}6 = 1{,}2\,\text{V}$<br>
+      $R_{i_{eq}} \approx h_{FE1} \cdot h_{FE2} \cdot R_E$<br>
+      $R_{o_{eq}} \approx \dfrac{2}{g_m}$ (config. CC)
+    </div>
+    <div>
+      <div class="callout info">
+        <span class="icon">ℹ️</span>
+        <span><strong>Uso en finales:</strong> Darlington aparece como etapa de entrada de alta impedancia o en buffer de salida (etapa de potencia). Verificar siempre que ambos transistores estén en zona activa.</span>
+      </div>
+      <div class="callout warn">
+        <span class="icon">⚠️</span>
+        <span><strong>Truco:</strong> La corriente de fuga se amplifica por hFE2 → peor comportamiento a alta temperatura que un BJT simple.</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CASCODE -->
+<div class="card" id="cascode">
+  <h3>🏗️ Configuración Cascode (EC + BC)</h3>
+  <p style="font-size:.85rem;color:var(--muted);margin-bottom:.7rem">
+    T1 en emisor común (entrada), T2 en base común (salida). Combina la alta ganancia de EC con la alta impedancia de salida de BC. También sirve para desplazamiento de nivel DC en acoplamiento directo.
+  </p>
+
+  <div class="circuit-wrap">
+    <svg class="ckt" width="480" height="220" viewBox="0 0 480 220">
+      <!-- VCC -->
+      <line x1="200" y1="0" x2="200" y2="15" class="w"/>
+      <text x="195" y="10" class="muted">VCC</text>
+      <!-- RC -->
+      <rect x="185" y="15" width="30" height="20" rx="3" fill="#21262d" stroke="#8b949e"/>
+      <text x="220" y="28" class="muted">RC</text>
+      <line x1="200" y1="35" x2="200" y2="50" class="w"/>
+      <!-- T2 BC (top) -->
+      <line x1="200" y1="50" x2="200" y2="110" class="w"/>
+      <line x1="200" y1="70" x2="155" y2="70" class="w"/>
+      <text x="135" y="73" class="muted">B2=VCC/2</text>
+      <line x1="200" y1="80" x2="165" y2="100" class="w"/>
+      <polygon points="165,100 173,95 174,103" fill="#8b949e"/>
+      <text x="155" y="90" class="muted">T2(BC)</text>
+      <!-- T1 EC (bottom) -->
+      <line x1="200" y1="110" x2="200" y2="170" class="w"/>
+      <line x1="200" y1="120" x2="155" y2="120" class="w"/>
+      <text x="120" y="123" class="muted">B1←Vin</text>
+      <line x1="200" y1="130" x2="165" y2="150" class="w"/>
+      <polygon points="165,150 173,145 174,153" fill="#8b949e"/>
+      <text x="155" y="140" class="muted">T1(EC)</text>
+      <!-- RE -->
+      <line x1="200" y1="170" x2="200" y2="185" class="w"/>
+      <rect x="185" y="185" width="30" height="20" rx="3" fill="#21262d" stroke="#8b949e"/>
+      <text x="220" y="198" class="muted">RE</text>
+      <line x1="200" y1="205" x2="200" y2="215" class="w"/>
+      <!-- GND -->
+      <line x1="185" y1="215" x2="215" y2="215" class="w"/>
+      <line x1="190" y1="218" x2="210" y2="218" class="w"/>
+      <line x1="195" y1="221" x2="205" y2="221" class="w"/>
+      <!-- Output -->
+      <line x1="200" y1="50" x2="280" y2="50" class="w"/>
+      <text x="285" y="53" class="muted">Vout</text>
+      <!-- Properties box -->
+      <rect x="330" y="30" width="140" height="140" rx="6" fill="#21262d" stroke="#30363d"/>
+      <text x="400" y="52" class="lbl" text-anchor="middle" fill="#f85149">Cascode</text>
+      <text x="400" y="72" class="muted" text-anchor="middle">Av ≈ -gm·RC</text>
+      <text x="400" y="90" class="muted" text-anchor="middle">(igual a EC solo)</text>
+      <text x="400" y="110" class="muted" text-anchor="middle">Ro = hfe2·ro2</text>
+      <text x="400" y="128" class="muted" text-anchor="middle">↑↑ muy alta</text>
+      <text x="400" y="148" class="muted" text-anchor="middle">BW extendido</text>
+      <text x="400" y="164" class="muted" text-anchor="middle">(efecto Miller↓)</text>
+    </svg>
+    <figcaption>Cascode EC+BC: misma ganancia que EC pero Ro altísima y mejor respuesta en frecuencia</figcaption>
+  </div>
+
+  <div class="grid2">
+    <div class="formula-box red">
+      <strong>Parámetros Cascode:</strong><br>
+      $A_v \approx -g_{m1} \cdot R_C$ (igual que EC)<br>
+      $R_o = h_{fe2} \cdot r_{o2} \| R_C \gg r_{o1}$<br>
+      $R_i = h_{ie1}$ (base de T1)<br>
+      <span style="color:var(--ok)">Ventaja real:</span> Reduce efecto Miller en T1 → mayor BW
+    </div>
+    <div class="formula-box red">
+      <strong>Cascode como desplazador de nivel DC:</strong><br>
+      Si queremos $V_{C_{salida}} = 0\,\text{V}$:<br>
+      $V_{B2} = \dfrac{R_2}{R_1+R_2} \cdot (V_{CC}+V_{EE})$<br>
+      $V_{E2} = V_{B2} - V_{BE}$<br>
+      $I_{CQ} = \dfrac{V_{E2}-(-V_{EE})}{R_E}$<br>
+      $R_C = \dfrac{V_{CC} - V_{CE_{sat}}}{I_{CQ}}$
+    </div>
+  </div>
+  <div class="callout info">
+    <span class="icon">🎯</span>
+    <span><strong>Final 2026 Problema 2b:</strong> Se pide diseñar una <em>fuente cascode</em> MOSFET que provea Io=100µA. Recordar: cascode de fuente = dos espejos apilados, con el transistor adicional en compuerta común para aumentar Ro de la fuente.</span>
+  </div>
+</div>
+
+<!-- 741 2da etapa -->
+<div class="card" id="741-2da">
+  <h3>🔬 LM741 — Análisis de la Segunda Etapa</h3>
+  <p style="font-size:.85rem;color:var(--muted);margin-bottom:.7rem">
+    La segunda etapa del 741 es un amplificador EC con degeneración parcial (T17+R8) con carga activa (T13A). Proporciona la mayor parte de la ganancia en lazo abierto.
+  </p>
+
+  <div class="tbl-wrap">
+    <table>
+      <tr><th>Parámetro</th><th>Fórmula</th><th>Valor (VCC=VEE=15V)</th></tr>
+      <tr><td>Corriente de polarización</td><td>$I_{CQ11}=I_{CQ12}=\frac{V_{CC}+V_{EE}-2V_{BE}}{R_5}$</td><td>$739\,\mu\text{A}$</td></tr>
+      <tr><td>Corriente T13A (¾ del emisor)</td><td>$I_{CQ13A}=\frac{3}{4}I_{EQ13}$</td><td>$554\,\mu\text{A}$</td></tr>
+      <tr><td>Corriente T13B (¼ del emisor)</td><td>$I_{CQ13B}=\frac{1}{4}I_{EQ13}$</td><td>$185\,\mu\text{A}$</td></tr>
+      <tr><td>Resistencia entrada Ri2</td><td>$R_{i2}=h_{ie16}+h_{fe16}\cdot R_{d16}$</td><td>$\approx 5{,}4\,\text{M}\Omega$</td></tr>
+      <tr><td>Transconductancia Gm2</td><td>$G_{m2}=\frac{g_{m17}}{1+g_{m17}R_8}$</td><td>$6{,}9\,\text{mA/V}$</td></tr>
+      <tr><td>Resistencia salida ro13A</td><td>$r_{o13A}=\frac{1}{\eta_P g_{m13A}}$</td><td>$90{,}2\,\text{k}\Omega$</td></tr>
+      <tr><td>Resistencia salida Ro17</td><td>$R_{o17}=r_{o17}\left(1+\frac{h_{fe17}R_8}{R_8+h_{ie17}+R_T}\right)$</td><td>$415\,\text{k}\Omega$</td></tr>
+      <tr><td><strong>Ro2 total</strong></td><td>$R_{o2}=r_{o13A}\|R_{o17}$</td><td><strong>$74\,\text{k}\Omega$</strong></td></tr>
+      <tr><td><strong>Ganancia 2ª etapa</strong></td><td>$A_{V2}=-G_{m2}\cdot R_{o2}\cdot\frac{h_{fe16}R_{d16}}{R_{i2}}$</td><td><strong>−454 (53 dB)</strong></td></tr>
+      <tr><td><strong>Ganancia lazo abierto AOL</strong></td><td>$A_{OL}=A_{Vd}\cdot A_{V2}$</td><td><strong>570×454 = 258.780 ≈ 108 dB</strong></td></tr>
+    </table>
+  </div>
+
+  <div class="callout ok">
+    <span class="icon">💡</span>
+    <span>La especificación del fabricante es 200 V/mV = 200.000 ≈ 106 dB. La diferencia (~2 dB) se debe a dispersión de fabricación y simplificaciones del modelo. El orden de magnitud es correcto.</span>
+  </div>
+</div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- MIÉ: OPAMPS -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section id="opamps">
+<div class="day-header" style="background:#d2992212;border:1px solid #d2992230;color:var(--day-b)">
+  <span>🟡</span>
+  <span>Miércoles: Amplificadores Operacionales</span>
+  <span class="badge" style="background:#d2992230">Offset siempre cae 🔴</span>
+</div>
+
+<div class="card">
+  <h3>🔺 El Amplificador Operacional Ideal</h3>
+  <div class="grid2">
+    <div>
+      <div class="formula-box yellow">
+        <strong>Propiedades del OpAmp Ideal:</strong><br>
+        • $A_{OL} \to \infty$ (ganancia diferencial)<br>
+        • $R_i \to \infty$ (no consume corriente)<br>
+        • $R_o = 0$ (fuente de tensión ideal)<br>
+        • $BW \to \infty$<br>
+        • $V_{offset} = 0$, $I_{bias} = 0$<br>
+        • $CMRR \to \infty$
+      </div>
+      <div class="callout info">
+        <span class="icon">🧲</span>
+        <span><strong>Regla de oro (con realimentación negativa):</strong><br>
+        1) Las entradas son "virtuales" → $V_+ = V_-$<br>
+        2) No entra corriente a las entradas → $I_+ = I_- = 0$</span>
+      </div>
+    </div>
+    <div class="circuit-wrap">
+      <svg class="ckt" width="280" height="160" viewBox="0 0 280 160">
+        <!-- OpAmp triangle -->
+        <polygon points="80,30 80,130 180,80" fill="#21262d" stroke="#d29922" stroke-width="2"/>
+        <!-- + input -->
+        <line x1="20" y1="65" x2="80" y2="65" class="w"/>
+        <text x="22" y="61" class="lbl" fill="#3fb950">+</text>
+        <text x="5" y="68" class="muted">V+</text>
+        <!-- - input -->
+        <line x1="20" y1="95" x2="80" y2="95" class="w"/>
+        <text x="22" y="91" class="lbl" fill="#f85149">−</text>
+        <text x="5" y="98" class="muted">V−</text>
+        <!-- Output -->
+        <line x1="180" y1="80" x2="240" y2="80" class="w"/>
+        <text x="242" y="83" class="muted">Vo</text>
+        <!-- VCC/VEE -->
+        <line x1="130" y1="30" x2="130" y2="20" class="w"/>
+        <text x="120" y="18" class="muted">+VCC</text>
+        <line x1="130" y1="130" x2="130" y2="140" class="w"/>
+        <text x="120" y="153" class="muted">−VEE</text>
+        <!-- Labels inside -->
+        <text x="110" y="77" class="lbl" text-anchor="middle" fill="#d29922">AOL</text>
+        <text x="110" y="89" class="muted" text-anchor="middle">741</text>
+      </svg>
+      <figcaption>Símbolo OpAmp: triángulo con entradas diferencial (+/−) y salida única</figcaption>
+    </div>
+  </div>
+</div>
+
+<!-- INVERSOR -->
+<div class="card" id="op-inversor">
+  <h3>🔄 Configuración Inversora</h3>
+  <div class="circuit-wrap">
+    <svg class="ckt" width="480" height="180" viewBox="0 0 480 180">
+      <!-- R1 -->
+      <line x1="20" y1="95" x2="60" y2="95" class="w"/>
+      <text x="5" y="98" class="muted">Vin</text>
+      <rect x="60" y="83" width="50" height="22" rx="4" fill="#21262d" stroke="#8b949e" stroke-width="1.5"/>
+      <text x="85" y="97" class="lbl" text-anchor="middle">R1</text>
+      <line x1="110" y1="95" x2="150" y2="95" class="w"/>
+      <!-- Node A -->
+      <circle cx="150" cy="95" r="3" fill="#d29922"/>
+      <!-- Rf -->
+      <line x1="150" y1="95" x2="150" y2="45" class="w"/>
+      <rect x="200" y="33" width="50" height="22" rx="4" fill="#21262d" stroke="#d29922" stroke-width="1.5"/>
+      <text x="225" y="47" class="lbl" text-anchor="middle" fill="#d29922">Rf</text>
+      <line x1="150" y1="45" x2="200" y2="45" class="w"/>
+      <line x1="250" y1="45" x2="295" y2="45" class="w"/>
+      <line x1="295" y1="45" x2="295" y2="100" class="w"/>
+      <!-- OpAmp -->
+      <polygon points="165,70 165,140 240,105" fill="#21262d" stroke="#d29922" stroke-width="1.5"/>
+      <line x1="150" y1="95" x2="165" y2="95" class="w"/>
+      <line x1="140" y1="115" x2="165" y2="115" class="w"/>
+      <text x="127" y="118" class="muted">GND</text>
+      <text x="170" y="93" class="lbl" fill="#f85149">−</text>
+      <text x="170" y="113" class="lbl" fill="#3fb950">+</text>
+      <line x1="240" y1="105" x2="295" y2="105" class="w"/>
+      <circle cx="295" cy="105" r="3" fill="#d29922"/>
+      <!-- Output -->
+      <line x1="295" y1="105" x2="360" y2="105" class="w"/>
+      <text x="362" y="108" class="muted">Vout</text>
+      <!-- Formulas -->
+      <rect x="390" y="60" width="85" height="80" rx="5" fill="#21262d" stroke="#30363d"/>
+      <text x="432" y="80" class="lbl" text-anchor="middle" fill="#d29922">Inversor</text>
+      <text x="432" y="98" class="muted" text-anchor="middle">Av=-Rf/R1</text>
+      <text x="432" y="114" class="muted" text-anchor="middle">Ri = R1</text>
+      <text x="432" y="130" class="muted" text-anchor="middle">Ro ≈ 0</text>
+    </svg>
+    <figcaption>Amplificador inversor: la entrada inversora (−) está en masa virtual</figcaption>
+  </div>
+  <div class="grid2">
+    <div class="formula-box yellow">
+      <strong>Inversor — Derivación rápida:</strong><br>
+      Masa virtual → $V_- = 0$<br>
+      $I_{R1} = \dfrac{V_{in}}{R_1}$, y esa corriente va toda por $R_f$<br>
+      $V_{out} = -I_{R1}\cdot R_f = -\dfrac{R_f}{R_1}\cdot V_{in}$<br><br>
+      $$\boxed{A_v = -\dfrac{R_f}{R_1},\quad R_i = R_1}$$
+    </div>
+    <div>
+      <div class="callout warn">
+        <span class="icon">🎯</span>
+        <span><strong>Final 2026 Prob 3a:</strong> $v_{o_{max}}=6\text{V}$ con $i_{s_{max}}=200\,\mu\text{A}$, $R_S=10\text{k}\Omega$.<br>
+        $V_{in_{max}} = i_{s_{max}}\cdot R_S = 200\times10^{-6}\times10^4 = 2\text{V}$<br>
+        $|A_v| = 6/2 = 3 \Rightarrow R_f = 3\cdot R_1$<br>
+        Si $R_1 = 10\text{k}\Omega \Rightarrow R_f = 30\text{k}\Omega$</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NO INVERSOR -->
+<div class="card" id="op-noinv">
+  <h3>🔁 Configuración No Inversora</h3>
+  <div class="circuit-wrap">
+    <svg class="ckt" width="480" height="170" viewBox="0 0 480 170">
+      <!-- Vin -->
+      <line x1="10" y1="75" x2="80" y2="75" class="w"/>
+      <text x="5" y="71" class="muted">Vin</text>
+      <!-- OpAmp -->
+      <polygon points="80,55 80,135 170,95" fill="#21262d" stroke="#d29922" stroke-width="1.5"/>
+      <text x="85" y="73" class="lbl" fill="#3fb950">+</text>
+      <text x="85" y="103" class="lbl" fill="#f85149">−</text>
+      <!-- Output -->
+      <line x1="170" y1="95" x2="260" y2="95" class="w"/>
+      <circle cx="260" cy="95" r="3" fill="#d29922"/>
+      <line x1="260" y1="95" x2="320" y2="95" class="w"/>
+      <text x="322" y="98" class="muted">Vout</text>
+      <!-- Rf -->
+      <line x1="260" y1="95" x2="260" y2="55" class="w"/>
+      <rect x="180" y="43" width="50" height="22" rx="4" fill="#21262d" stroke="#d29922" stroke-width="1.5"/>
+      <text x="205" y="57" class="lbl" text-anchor="middle" fill="#d29922">Rf</text>
+      <line x1="180" y1="55" x2="145" y2="55" class="w"/>
+      <line x1="145" y1="55" x2="145" y2="105" class="w"/>
+      <circle cx="145" cy="105" r="3" fill="#8b949e"/>
+      <!-- R1 -->
+      <rect x="145" y="105" width="50" height="22" rx="4" fill="#21262d" stroke="#8b949e" stroke-width="1.5"/>
+      <text x="170" y="119" class="lbl" text-anchor="middle">R1</text>
+      <line x1="145" y1="127" x2="145" y2="145" class="w"/>
+      <line x1="130" y1="145" x2="160" y2="145" class="w"/>
+      <line x1="135" y1="149" x2="155" y2="149" class="w"/>
+      <line x1="139" y1="153" x2="151" y2="153" class="w"/>
+      <!-- Ri2 connect -->
+      <line x1="80" y1="105" x2="145" y2="105" class="w"/>
+      <!-- Formulas -->
+      <rect x="340" y="55" width="120" height="80" rx="5" fill="#21262d" stroke="#30363d"/>
+      <text x="400" y="75" class="lbl" text-anchor="middle" fill="#d29922">No Inversor</text>
+      <text x="400" y="93" class="muted" text-anchor="middle">Av=1+Rf/R1</text>
+      <text x="400" y="109" class="muted" text-anchor="middle">Ri → ∞</text>
+      <text x="400" y="125" class="muted" text-anchor="middle">Ro ≈ 0</text>
+    </svg>
+    <figcaption>Amplificador no inversor: Vin entra en (+), realimentación en (−)</figcaption>
+  </div>
+  <div class="grid2">
+    <div class="formula-box yellow">
+      <strong>No Inversor:</strong><br>
+      $V_- = V_+ = V_{in}$ (masa virtual)<br>
+      Divisor de tensión: $V_- = V_{out}\cdot\dfrac{R_1}{R_1+R_f}$<br>
+      $V_{in} = V_{out}\cdot\dfrac{R_1}{R_1+R_f}$<br>
+      $$\boxed{A_v = 1+\dfrac{R_f}{R_1},\quad R_i \to \infty}$$
+    </div>
+    <div class="formula-box yellow">
+      <strong>Seguidor (Voltage Follower):</strong><br>
+      Caso especial: $R_f=0$, $R_1=\infty$<br>
+      $$\boxed{A_v = 1,\quad R_i\to\infty,\quad R_o\approx0}$$
+      <br>
+      <strong>Sumador inversor:</strong><br>
+      $$V_{out} = -R_f\left(\frac{V_1}{R_1}+\frac{V_2}{R_2}+\cdots\right)$$
+    </div>
+  </div>
+</div>
+
+<!-- INTEGRADOR Y DIFERENCIADOR -->
+<div class="card" id="op-int-dif">
+  <h3>∫ Integrador y Diferenciador</h3>
+  <div class="grid2">
+    <div>
+      <h4>Integrador (Miller)</h4>
+      <div class="circuit-wrap">
+        <svg class="ckt" width="260" height="130" viewBox="0 0 260 130">
+          <!-- R1 -->
+          <line x1="10" y1="65" x2="40" y2="65" class="w"/>
+          <rect x="40" y="55" width="40" height="18" rx="3" fill="#21262d" stroke="#8b949e"/>
+          <text x="60" y="67" class="lbl" text-anchor="middle">R</text>
+          <line x1="80" y1="65" x2="100" y2="65" class="w"/>
+          <!-- OpAmp mini -->
+          <polygon points="100,45 100,95 150,70" fill="#21262d" stroke="#d29922" stroke-width="1.5"/>
+          <text x="105" y="63" class="lbl" fill="#f85149">−</text>
+          <text x="105" y="83" class="lbl" fill="#3fb950">+</text>
+          <line x1="90" y1="80" x2="100" y2="80" class="w"/>
+          <line x1="90" y1="80" x2="90" y2="100" class="w"/>
+          <line x1="85" y1="100" x2="95" y2="100" class="w"/>
+          <!-- Cf -->
+          <line x1="150" y1="70" x2="195" y2="70" class="w"/>
+          <circle cx="195" cy="70" r="2.5" fill="#d29922"/>
+          <line x1="100" y1="65" x2="100" y2="30" class="w"/>
+          <line x1="100" y1="30" x2="170" y2="30" class="w"/>
+          <line x1="173" y1="22" x2="173" y2="38" stroke="#d29922" stroke-width="2.5"/>
+          <line x1="179" y1="22" x2="179" y2="38" stroke="#d29922" stroke-width="2.5"/>
+          <text x="173" y="18" class="muted">Cf</text>
+          <line x1="179" y1="30" x2="195" y2="30" class="w"/>
+          <line x1="195" y1="30" x2="195" y2="70" class="w"/>
+          <text x="200" y="72" class="muted">Vout</text>
+        </svg>
+        <figcaption>Integrador: C en lugar de Rf</figcaption>
+      </div>
+      <div class="formula-box yellow">
+        $$V_{out}(t) = -\frac{1}{RC}\int_0^t v_{in}\,d\tau$$
+        $$\text{En frecuencia: } A_v(j\omega) = \frac{-1}{j\omega RC}$$
+        Para escalón → <strong>rampa</strong><br>
+        Para senoide → atenúa 20 dB/dec<br>
+        <span style="color:var(--day-a);font-size:.8rem">⚠️ Inestable en DC → necesita Rf en paralelo con C</span>
+      </div>
+    </div>
+    <div>
+      <h4>Diferenciador</h4>
+      <div class="circuit-wrap">
+        <svg class="ckt" width="260" height="130" viewBox="0 0 260 130">
+          <!-- C input -->
+          <line x1="10" y1="65" x2="35" y2="65" class="w"/>
+          <line x1="38" y1="57" x2="38" y2="73" stroke="#d29922" stroke-width="2.5"/>
+          <line x1="44" y1="57" x2="44" y2="73" stroke="#d29922" stroke-width="2.5"/>
+          <text x="38" y="50" class="muted">C</text>
+          <line x1="44" y1="65" x2="80" y2="65" class="w"/>
+          <!-- OpAmp mini -->
+          <polygon points="80,45 80,95 140,70" fill="#21262d" stroke="#d29922" stroke-width="1.5"/>
+          <text x="85" y="63" class="lbl" fill="#f85149">−</text>
+          <text x="85" y="83" class="lbl" fill="#3fb950">+</text>
+          <line x1="70" y1="80" x2="80" y2="80" class="w"/>
+          <line x1="70" y1="80" x2="70" y2="100" class="w"/>
+          <line x1="65" y1="100" x2="75" y2="100" class="w"/>
+          <!-- Rf -->
+          <line x1="140" y1="70" x2="190" y2="70" class="w"/>
+          <circle cx="190" cy="70" r="2.5" fill="#d29922"/>
+          <line x1="80" y1="65" x2="80" y2="30" class="w"/>
+          <rect x="110" y="22" width="45" height="16" rx="3" fill="#21262d" stroke="#d29922"/>
+          <text x="132" y="33" class="lbl" text-anchor="middle" fill="#d29922">Rf</text>
+          <line x1="80" y1="30" x2="110" y2="30" class="w"/>
+          <line x1="155" y1="30" x2="190" y2="30" class="w"/>
+          <line x1="190" y1="30" x2="190" y2="70" class="w"/>
+          <text x="195" y="72" class="muted">Vout</text>
+        </svg>
+        <figcaption>Diferenciador: C en lugar de R1</figcaption>
+      </div>
+      <div class="formula-box yellow">
+        $$V_{out}(t) = -R_f C \cdot \frac{dv_{in}}{dt}$$
+        $$A_v(j\omega) = -j\omega R_f C$$
+        Para rampa → <strong>escalón</strong><br>
+        Amplifica ruido (+20 dB/dec)<br>
+        <span style="color:var(--day-a);font-size:.8rem">⚠️ Inestable a alta frecuencia → necesita R en serie con C</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- OFFSET Y CMRR -->
+<div class="card" id="op-offset">
+  <h3>⚖️ Parámetros No Ideales: Offset, Bias, CMRR</h3>
+  <div class="grid2">
+    <div>
+      <h4>Tensión de Offset (Vio)</h4>
+      <div class="formula-box yellow">
+        <strong>Salida de offset en inversor:</strong><br>
+        $$V_{out_{off}} = V_{io}\left(1+\frac{R_f}{R_1}\right)$$
+        <strong>Compensación:</strong> Poner $R_3 = R_1 \| R_f$ en la entrada (+)<br>
+        Esto iguala la caída por corrientes de bias en ambas entradas.
+      </div>
+      <h4>Corrientes de Bias e Offset</h4>
+      <div class="formula-box yellow">
+        $I_B = \frac{I_{B+}+I_{B-}}{2}$ (corriente de bias promedio)<br>
+        $I_{io} = I_{B+} - I_{B-}$ (corriente de offset)<br><br>
+        <strong>Error de salida por $I_{io}$:</strong><br>
+        $V_{out_{Iio}} = I_{io}\cdot R_f$ (con $R_3 = R_1\|R_f$)
+      </div>
+    </div>
+    <div>
+      <h4>CMRR</h4>
+      <div class="formula-box yellow">
+        $$CMRR = \frac{A_d}{A_c} = \frac{A_d}{A_d/CMRR}$$
+        $$CMRR[\text{dB}] = 20\log_{10}(CMRR)$$
+        <strong>Error de modo común:</strong><br>
+        $V_{out_{mc}} = \frac{V_{mc}}{CMRR}\cdot A_d$
+      </div>
+      <h4>Parámetros LM741 típicos</h4>
+      <div class="tbl-wrap">
+        <table>
+          <tr><th>Param</th><th>Típico</th><th>Máx</th></tr>
+          <tr><td>$V_{io}$</td><td>1 mV</td><td>6 mV</td></tr>
+          <tr><td>$I_B$</td><td>80 nA</td><td>500 nA</td></tr>
+          <tr><td>$I_{io}$</td><td>20 nA</td><td>200 nA</td></tr>
+          <tr><td>CMRR</td><td>90 dB</td><td>>70 dB</td></tr>
+          <tr><td>$A_{OL}$</td><td>200 V/mV</td><td>—</td></tr>
+          <tr><td>Slew Rate</td><td>0,5 V/µs</td><td>—</td></tr>
+          <tr><td>GBW</td><td>1 MHz</td><td>—</td></tr>
+          <tr><td>$R_o$</td><td>75 Ω</td><td>—</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="callout warn">
+    <span class="icon">🎯</span>
+    <span><strong>Final 2026 Prob 3b:</strong> Calcular $V_{out_{offset}}$ con $V_{io}$ e $I_{io}$ dados. Método: superposición de los dos errores, con $R_3 = R_1\|R_f$ para minimizar error de bias.</span>
+  </div>
+</div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- JUE–VIE: FUENTES DE ALIMENTACIÓN -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section id="fuentes">
+<div class="day-header" style="background:#3fb95012;border:1px solid #3fb95030;color:var(--day-c)">
+  <span>🟢</span>
+  <span>Jueves–Viernes: Fuentes de Alimentación</span>
+  <span class="badge" style="background:#3fb95030">Diseño completo</span>
+</div>
+
+<!-- RECTIFICADORES -->
+<div class="card" id="rect">
+  <h3>🔌 Resumen de Rectificadores</h3>
+  <div class="tbl-wrap">
+    <table>
+      <tr><th>Circuito</th><th>$V_o$</th><th>$V_{o_{ef}}$</th><th>$\Gamma$</th><th>TPI</th><th>F.U.</th><th>$I_{FAV}$</th><th>$I_{FRMS}$</th></tr>
+      <tr><td><strong>Media onda (MO)</strong></td><td>$0{,}45\,V_L$</td><td>$1{,}57\,V_o$</td><td>121%</td><td>$3{,}14\,V_o$</td><td>28,5%</td><td>$I_o$</td><td>$1{,}57\,I_o$</td></tr>
+      <tr><td><strong>Punto medio (bifásico)</strong></td><td>$0{,}90\,V_L$</td><td>$1{,}11\,V_o$</td><td>48,2%</td><td>$3{,}14\,V_o$</td><td>57,5%</td><td>$0{,}5\,I_o$</td><td>$0{,}785\,I_o$</td></tr>
+      <tr style="background:#3fb95015"><td><strong>Puente (OC) ← mejor</strong></td><td>$0{,}90\,V_L$</td><td>$1{,}11\,V_o$</td><td>48,2%</td><td>$1{,}57\,V_o$</td><td><strong>81,5%</strong></td><td>$0{,}5\,I_o$</td><td>$0{,}785\,I_o$</td></tr>
+    </table>
+  </div>
+  <p style="font-size:.82rem;color:var(--muted);margin-top:.5rem">$V_L$ = tensión eficaz del secundario del transformador. $\Gamma$ = factor de ondulación (ripple). TPI = Tensión de Pico Inversa. F.U. = Factor de Utilización del transformador.</p>
+
+  <!-- SVG Puente rectificador -->
+  <div class="circuit-wrap">
+    <svg class="ckt" width="500" height="200" viewBox="0 0 500 200">
+      <!-- Transformer -->
+      <rect x="10" y="70" width="60" height="60" rx="5" fill="#21262d" stroke="#8b949e"/>
+      <text x="40" y="95" class="lbl" text-anchor="middle">Trafo</text>
+      <text x="40" y="110" class="muted" text-anchor="middle">n:1</text>
+      <!-- Secondary wires -->
+      <line x1="70" y1="80" x2="110" y2="80" class="w"/>
+      <line x1="70" y1="120" x2="110" y2="120" class="w"/>
+      <!-- Bridge diodes -->
+      <!-- D1: top-left (anode=A, cathode=B) -->
+      <line x1="110" y1="80" x2="140" y2="100" class="w"/>
+      <polygon points="125,88 140,100 125,112" fill="#21262d" stroke="#3fb950" stroke-width="1.5"/>
+      <line x1="140" y1="88" x2="140" y2="112" stroke="#3fb950" stroke-width="2"/>
+      <line x1="140" y1="100" x2="160" y2="100" class="w"/>
+      <!-- D2: bottom-left -->
+      <line x1="110" y1="120" x2="140" y2="100" class="w"/>
+      <!-- D3: top-right (anode=B, cathode=C) -->
+      <line x1="330" y1="80" x2="360" y2="100" class="w"/>
+      <polygon points="345,88 360,100 345,112" fill="#21262d" stroke="#3fb950" stroke-width="1.5"/>
+      <line x1="360" y1="88" x2="360" y2="112" stroke="#3fb950" stroke-width="2"/>
+      <line x1="360" y1="100" x2="380" y2="100" class="w"/>
+      <!-- D4: bottom-right -->
+      <line x1="330" y1="120" x2="360" y2="100" class="w"/>
+      <!-- Top rail -->
+      <line x1="160" y1="100" x2="250" y2="100" class="w"/>
+      <line x1="250" y1="100" x2="250" y2="70" class="w"/>
+      <line x1="250" y1="70" x2="330" y2="70" class="w"/>
+      <line x1="330" y1="70" x2="330" y2="80" class="w"/>
+      <!-- Bottom rail -->
+      <line x1="110" y1="120" x2="250" y2="120" class="w"/>
+      <line x1="250" y1="120" x2="250" y2="140" class="w"/>
+      <line x1="250" y1="140" x2="330" y2="140" class="w"/>
+      <line x1="330" y1="140" x2="330" y2="120" class="w"/>
+      <!-- Capacitor C -->
+      <line x1="380" y1="100" x2="420" y2="100" class="w"/>
+      <circle cx="420" cy="100" r="3" fill="#8b949e"/>
+      <line x1="420" y1="100" x2="420" y2="75" class="w"/>
+      <line x1="413" y1="75" x2="427" y2="75" stroke="#d29922" stroke-width="2.5"/>
+      <line x1="413" y1="81" x2="427" y2="81" stroke="#d29922" stroke-width="2.5"/>
+      <line x1="420" y1="81" x2="420" y2="55" class="w"/>
+      <line x1="420" y1="100" x2="420" y2="125" class="w"/>
+      <line x1="413" y1="125" x2="427" y2="125" class="w"/>
+      <line x1="416" y1="129" x2="424" y2="129" class="w"/>
+      <text x="430" y="78" class="muted">C</text>
+      <!-- RL -->
+      <line x1="450" y1="55" x2="450" y2="100" class="w"/>
+      <rect x="440" y="100" width="20" height="35" rx="3" fill="#21262d" stroke="#8b949e"/>
+      <text x="465" y="120" class="muted">RL</text>
+      <line x1="450" y1="135" x2="450" y2="150" class="w"/>
+      <!-- + - on cap -->
+      <line x1="420" y1="55" x2="450" y2="55" class="w"/>
+      <line x1="420" y1="150" x2="450" y2="150" class="w"/>
+      <text x="455" y="58" class="muted" fill="#3fb950">+</text>
+      <text x="455" y="152" class="muted" fill="#f85149">−</text>
+      <!-- Labels -->
+      <text x="250" y="65" class="muted" text-anchor="middle" fill="#3fb950">+</text>
+      <text x="250" y="155" class="muted" text-anchor="middle" fill="#f85149">−</text>
+      <text x="250" y="175" class="lbl" text-anchor="middle">Puente + Filtro C</text>
+    </svg>
+    <figcaption>Rectificador puente monofásico de onda completa con filtro capacitivo — el más usado en la práctica</figcaption>
+  </div>
+</div>
+
+<!-- FILTRO CAPACITIVO -->
+<div class="card" id="filtro-c">
+  <h3>🧲 Filtro Capacitivo — Diseño con Curvas de Schade</h3>
+  <p style="font-size:.85rem;color:var(--muted);margin-bottom:.8rem">
+    El capacitor se carga en el pico y se descarga exponencialmente τ=RC entre picos. Con τ>>T se obtiene baja ondulación pero alta corriente de pico en los diodos.
+  </p>
+
+  <div class="grid2">
+    <div>
+      <div class="formula-box green">
+        <strong>Factor de ripple aproximado (onda completa):</strong>
+        $$\Gamma\% = \frac{1}{\sqrt{3}(4\tau/T - 1)}\times 100$$
+        con $\tau = R_L C$ y $T = 1/f = 20\,\text{ms}$<br><br>
+        <strong>Tensión media:</strong>
+        $$V_{med} \approx V_p\left(1 - \frac{T}{4\tau}\right)$$
+        <strong>Ripple rms:</strong>
+        $$V_{rip_{rms}} = \frac{V_p T}{2\sqrt{12}\,\tau}$$
+      </div>
+    </div>
+    <div>
+      <div class="formula-box green">
+        <strong>Procedimiento Curvas de Schade:</strong><br>
+        <div class="step"><div class="num">1</div><span>Calcular $R_T/R_L$ — incluye $R_D + R_{sec}$</span></div>
+        <div class="step"><div class="num">2</div><span>Entrar en la curva de $\Gamma$ para hallar $\omega C R_L$</span></div>
+        <div class="step"><div class="num">3</div><span>$C = \dfrac{\omega C R_L}{\omega R_L}$ → valor comercial superior</span></div>
+        <div class="step"><div class="num">4</div><span>Verificar $V_{med}/V_p$ y corrientes de diodo ($I_{FAV}$, $I_{FRMS}$, $I_{FM}$)</span></div>
+        <div class="step"><div class="num">5</div><span>Elegir diodo: TPI > $1{,}57 V_o$, $I_{FAV} > 0{,}5 I_o$</span></div>
+      </div>
+    </div>
+  </div>
+
+  <h4 style="margin-top:1rem">📐 Ejemplo Completo: Fuente 12V / 300mA / Γ≤3%</h4>
+  <div class="card" style="background:var(--bg);border-color:#3fb95030">
+    <p style="font-size:.85rem;margin-bottom:.6rem"><strong>Especificación:</strong> $V_o=12\text{V}$, $I_o=300\text{mA}$, $\Gamma\leq3\%$, red 220V/50Hz</p>
+    <div class="tbl-wrap">
+      <table>
+        <tr><th>Paso</th><th>Cálculo</th><th>Resultado</th></tr>
+        <tr><td>Circuito elegido</td><td>Puente OC (mejor F.U.=81,5%)</td><td>—</td></tr>
+        <tr><td>Resistencia de carga</td><td>$R_L = V_o/I_o = 12/0{,}3$</td><td>$R_L = 40\,\Omega$</td></tr>
+        <tr><td>$R_T$ estimada (10% de $R_L$)</td><td>$R_T \approx 0{,}1 \times 40$</td><td>$R_T = 4\,\Omega$; $R_T/R_L = 10\%$</td></tr>
+        <tr><td>$\omega C R_L$ (de Schade, $\Gamma=3\%$, $R_T/R_L=10\%$)</td><td>gráfico</td><td>$\omega C R_L = 20$</td></tr>
+        <tr><td>Capacitor</td><td>$C = 20/(314\times40)$</td><td>$C = 1590\,\mu\text{F}$ → comercial <strong>1800 µF</strong></td></tr>
+        <tr><td>Verificación con C=1800 µF</td><td>$\omega C R_L = 22{,}6$</td><td>$\Gamma < 3\%$ ✓</td></tr>
+        <tr><td>$V_L$ (secundario)</td><td>$V_{med}/V_p = 0{,}80 \Rightarrow V_p = 12/0{,}80 = 15\text{V}$; $V_L = V_p/\sqrt{2}$</td><td>$V_L = 11{,}2\,\text{V}$</td></tr>
+        <tr><td>Relación de transformación</td><td>$n = V_L/220$</td><td>$n = 0{,}0509$</td></tr>
+        <tr><td>$I_{FAV}$ por diodo</td><td>$I_{FAV} = 0{,}5 \times I_o$</td><td>$150\,\text{mA}$</td></tr>
+        <tr><td>$I_{FRMS}$ por diodo (Schade)</td><td>ratio $\approx 2{,}3$</td><td>$345\,\text{mA}$</td></tr>
+        <tr><td>$I_{FM}$ de pico</td><td>ratio $\approx 5{,}5$</td><td>$825\,\text{mA}$</td></tr>
+        <tr><td>TPI</td><td>$1{,}57 \times 12 \times (1+R_T/R_L) \approx 1{,}57 \times V_p$</td><td>TPI $> 35\,\text{V}$</td></tr>
+        <tr style="background:#3fb95015"><td><strong>Diodo elegido</strong></td><td>$I_{FAV}>150\text{mA}$, TPI>35V</td><td><strong>1N4001</strong> (1A, 50V PIV) ✓</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- REGULADORES -->
+<div class="card" id="reguladores">
+  <h3>🛡️ Reguladores de Tensión</h3>
+
+  <div class="grid2">
+    <div>
+      <h4>Regulador Zener básico</h4>
+      <div class="circuit-wrap">
+        <svg class="ckt" width="240" height="150" viewBox="0 0 240 150">
+          <!-- RS -->
+          <line x1="10" y1="40" x2="40" y2="40" class="w"/>
+          <text x="5" y="36" class="muted">V+</text>
+          <rect x="40" y="30" width="40" height="18" rx="3" fill="#21262d" stroke="#8b949e"/>
+          <text x="60" y="42" class="lbl" text-anchor="middle">Rs</text>
+          <line x1="80" y1="40" x2="120" y2="40" class="w"/>
+          <circle cx="120" cy="40" r="3" fill="#8b949e"/>
+          <!-- Zener -->
+          <line x1="120" y1="40" x2="120" y2="65" class="w"/>
+          <polygon points="108,80 132,80 120,65" fill="#21262d" stroke="#3fb950" stroke-width="1.5"/>
+          <line x1="108" y1="80" x2="132" y2="80" stroke="#3fb950" stroke-width="2"/>
+          <line x1="108" y1="80" x2="108" y2="72" stroke="#3fb950" stroke-width="2"/>
+          <line x1="132" y1="80" x2="132" y2="88" stroke="#3fb950" stroke-width="2"/>
+          <line x1="120" y1="80" x2="120" y2="110" class="w"/>
+          <line x1="105" y1="110" x2="135" y2="110" class="w"/>
+          <line x1="109" y1="114" x2="131" y2="114" class="w"/>
+          <line x1="113" y1="118" x2="127" y2="118" class="w"/>
+          <text x="138" y="80" class="muted" fill="#3fb950">Vz</text>
+          <!-- RL -->
+          <line x1="120" y1="40" x2="190" y2="40" class="w"/>
+          <rect x="180" y="60" width="18" height="40" rx="3" fill="#21262d" stroke="#8b949e"/>
+          <text x="203" y="83" class="muted">RL</text>
+          <line x1="189" y1="40" x2="189" y2="60" class="w"/>
+          <line x1="189" y1="100" x2="189" y2="110" class="w"/>
+          <line x1="120" y1="110" x2="189" y2="110" class="w"/>
+          <!-- Vo label -->
+          <text x="205" y="48" class="muted" fill="#3fb950">Vo=Vz</text>
+        </svg>
+        <figcaption>Regulador Zener paralelo simple</figcaption>
+      </div>
+      <div class="formula-box green">
+        $I_T = I_z + I_o$ ; $V_o = V_z$<br>
+        $R_S = \dfrac{V_{in}-V_z}{I_{z_{min}}+I_{o_{max}}}$<br>
+        $P_{Z_{max}} = V_z \cdot I_{z_{max}}$<br>
+        <span style="color:var(--muted);font-size:.8rem">Regulación de carga: si $I_o\uparrow$ → $I_z\downarrow$ → $V_o\approx$ cte</span>
+      </div>
+    </div>
+    <div>
+      <h4>Regulador Paralelo con BJT</h4>
+      <div class="circuit-wrap">
+        <svg class="ckt" width="260" height="170" viewBox="0 0 260 170">
+          <!-- Vin -->
+          <line x1="10" y1="40" x2="40" y2="40" class="w"/>
+          <text x="5" y="36" class="muted">Vin</text>
+          <!-- Rd -->
+          <rect x="40" y="30" width="35" height="18" rx="3" fill="#21262d" stroke="#8b949e"/>
+          <text x="57" y="42" class="lbl" text-anchor="middle">Rd</text>
+          <line x1="75" y1="40" x2="110" y2="40" class="w"/>
+          <circle cx="110" cy="40" r="3" fill="#8b949e"/>
+          <!-- BJT NPN -->
+          <line x1="110" y1="40" x2="110" y2="60" class="w"/>
+          <line x1="110" y1="60" x2="110" y2="100" class="w"/>
+          <line x1="110" y1="75" x2="80" y2="75" class="w"/>
+          <text x="65" y="79" class="muted">B</text>
+          <line x1="110" y1="82" x2="140" y2="100" class="w"/>
+          <polygon points="140,100 132,93 128,100" fill="#8b949e"/>
+          <line x1="110" y1="65" x2="140" y2="47" class="w"/>
+          <line x1="140" y1="47" x2="140" y2="40" class="w"/>
+          <line x1="110" y1="40" x2="140" y2="40" class="w"/>
+          <text x="115" y="73" class="muted">T</text>
+          <!-- Zener on base -->
+          <line x1="80" y1="75" x2="80" y2="95" class="w"/>
+          <polygon points="68,110 92,110 80,95" fill="#21262d" stroke="#3fb950" stroke-width="1.5"/>
+          <line x1="68" y1="110" x2="92" y2="110" stroke="#3fb950" stroke-width="2"/>
+          <line x1="68" y1="110" x2="68" y2="102" stroke="#3fb950" stroke-width="2"/>
+          <line x1="92" y1="110" x2="92" y2="118" stroke="#3fb950" stroke-width="2"/>
+          <line x1="80" y1="110" x2="80" y2="140" class="w"/>
+          <text x="95" y="108" class="muted" fill="#3fb950">Vz</text>
+          <!-- RL -->
+          <line x1="140" y1="100" x2="200" y2="100" class="w"/>
+          <rect x="192" y="100" width="18" height="40" rx="3" fill="#21262d" stroke="#8b949e"/>
+          <text x="214" y="122" class="muted">RL</text>
+          <line x1="200" y1="140" x2="80" y2="140" class="w"/>
+          <line x1="75" y1="140" x2="65" y2="140" class="w"/>
+          <text x="50" y="144" class="muted">GND</text>
+          <!-- Vo -->
+          <line x1="200" y1="100" x2="230" y2="100" class="w"/>
+          <text x="232" y="103" class="muted" fill="#3fb950">Vo</text>
+          <text x="232" y="115" class="muted" fill="#3fb950">=Vz+VBE</text>
+        </svg>
+        <figcaption>Regulador paralelo con BJT: mayor capacidad de corriente</figcaption>
+      </div>
+      <div class="formula-box green">
+        $V_o = V_z + V_{BE}$<br>
+        (seguidor de emisor excitado por Vz)<br>
+        $R_{of} = \dfrac{h_{ie}}{h_{fe}} = \dfrac{1}{g_m}$ ← muy baja<br>
+        <span style="color:var(--ok)">Ventaja: Ro dramáticamente reducida respecto al Zener solo</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout ok">
+    <span class="icon">✅</span>
+    <span><strong>Fuente completa end-to-end:</strong> Red 220V → Transformador (ajusta V) → Puente rectificador → Filtro C (reduce ripple) → Regulador Zener+BJT (estabiliza tensión) → Carga</span>
+  </div>
+</div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- SÁB–DOM: SIMULACROS -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section id="simulacros">
+<div class="day-header" style="background:#bc8cff12;border:1px solid #bc8cff30;color:var(--day-d)">
+  <span>🟣</span>
+  <span>Sábado–Domingo: Simulacros tipo Final 2026</span>
+  <span class="badge" style="background:#bc8cff30">Contra el reloj ⏱️</span>
+</div>
+
+<!-- EJ 1 -->
+<div class="card" id="ej1">
+  <h3>📝 Ejercicio 1 — Multietapa BJT: Diferencial + EC (Final 2026-02-10 P1)</h3>
+  <div class="callout info"><span class="icon">📋</span><span><strong>Enunciado:</strong> VCC=VEE=12V. NPN: hFE=hfe=600, VA=−100V. PNP: hFE=hfe=500, VA=50V. IC3=100µA (fuente de corriente del diferencial).<br>
+  a) Diseñar RC para Avd=100 ±10%. Verificar zona lineal.<br>
+  b) Diseñar 2ª etapa (acoplamiento directo, EC) para |Avs|=250 sobre RL=100kΩ, con ICQ5=1mA.</span></div>
+
+  <details class="exercise">
+    <summary>💡 Solución completa — Parte a) Diseño RC del diferencial</summary>
+    <div class="sol">
+      <p><strong>Datos:</strong> IC3=100µA, hfe=600, VA=100V</p>
+
+      <div class="step"><div class="num">1</div><span>Corriente por cada transistor del par: $I_{CQ1}=I_{CQ2}=I_{C3}/2=50\,\mu\text{A}$</span></div>
+      <div class="step"><div class="num">2</div><span>Transconductancia: $g_m=I_C/V_T=50\times10^{-6}/0{,}026=1{,}92\,\text{mA/V}$</span></div>
+      <div class="step"><div class="num">3</div><span>Parámetro híbrido: $h_{ie}=h_{fe}/g_m=600/1{,}92\times10^{-3}=312\,\text{k}\Omega$</span></div>
+      <div class="step"><div class="num">4</div><span>Resistencia de salida: $r_o=V_A/I_C=100/(50\times10^{-6})=2\,\text{M}\Omega$</span></div>
+      <div class="step"><div class="num">5</div><span>Ganancia diferencial con carga activa: $A_{vd} = -g_m\cdot(R_C\|r_{o1}\|r_{o2})$. Pero si 2ª etapa tiene $R_{i2}\gg R_C$: $A_{vd}\approx -g_m R_C/2$ (para diferencial de colector simple)</span></div>
+      <div class="step"><div class="num">6</div><span>Para $|A_{vd}|=100$: $R_C=\dfrac{100\times2}{g_m}=\dfrac{200}{1{,}92\times10^{-3}}\approx 104\,\text{k}\Omega$. Usar $100\,\text{k}\Omega$ comercial.</span></div>
+      <div class="step"><div class="num">7</div><span>Verificación zona activa: $V_{RC}=I_{CQ}\cdot R_C = 50\times10^{-6}\times 100\times10^3=5\,\text{V}$. $V_{C}=V_{CC}-V_{RC}=12-5=7\,\text{V}$. $V_{CE}=7+0{,}6=7{,}6\,\text{V}>\text{V}_{CE_{sat}}$ ✓</span></div>
+    </div>
+  </details>
+
+  <details class="exercise">
+    <summary>💡 Solución completa — Parte b) Segunda etapa EC acoplamiento directo</summary>
+    <div class="sol">
+      <p><strong>Datos:</strong> ICQ5=1mA, RL=100kΩ, VCC=VEE=12V, |Avs|=250</p>
+
+      <div class="step"><div class="num">1</div><span>$g_{m5}=I_{CQ5}/V_T=1\times10^{-3}/0{,}026=38{,}5\,\text{mA/V}$</span></div>
+      <div class="step"><div class="num">2</div><span>$h_{ie5}=h_{fe5}/g_{m5}=600/38{,}5\times10^{-3}=15{,}6\,\text{k}\Omega$</span></div>
+      <div class="step"><div class="num">3</div><span>$r_{o5}=V_A/I_{CQ5}=100/1\times10^{-3}=100\,\text{k}\Omega$</span></div>
+      <div class="step"><div class="num">4</div><span>Ganancia EC: $A_{v2}=-g_{m5}(R_{C5}\|r_{o5}\|R_L)$. Para $|A_{v2}|=250$: $R_{C5}\|r_{o5}\|R_L = 250/g_{m5}=6{,}5\,\text{k}\Omega$</span></div>
+      <div class="step"><div class="num">5</div><span>Con $r_{o5}=100\,\text{k}\Omega$ y $R_L=100\,\text{k}\Omega$: $R_{C5}\|100\|100=R_{C5}\|50\approx6{,}5\,\text{k}\Omega \Rightarrow R_{C5}\approx7\,\text{k}\Omega$</span></div>
+      <div class="step"><div class="num">6</div><span>Nivel DC en acoplamiento directo: $V_{B5}=V_C$ del diferencial $=7\,\text{V}$. $V_{E5}=V_{B5}-V_{BE}=6{,}4\,\text{V}$. $V_{C5}=V_{CC}-I_{CQ5}\cdot R_{C5}=12-7=5\,\text{V}$. OK, zona activa ✓</span></div>
+    </div>
+  </details>
+</div>
+
+<!-- EJ 2 -->
+<div class="card" id="ej2">
+  <h3>📝 Ejercicio 2 — Diferencial MOSFET + Fuente Cascode (Final 2026-02-10 P2)</h3>
+  <div class="callout info"><span class="icon">📋</span><span><strong>Enunciado:</strong> NMOS: VT=0.7V, IDS(ON)=40mA@VGS=VDS=5V. PMOS: VT=−0.7V, IDS(ON)=−16mA@VGS=VDS=−5V. Io=100µA.<br>
+  a) Avd y Rod del diferencial MOSFET con fuente de corriente Io.<br>
+  b) Diseñar fuente cascode que provea Io=100µA. Verificar saturación.</span></div>
+
+  <details class="exercise">
+    <summary>💡 Solución — Parte a) Avd y Rod del diferencial MOSFET</summary>
+    <div class="sol">
+      <div class="step"><div class="num">1</div><span>$k_n = I_{DS(ON)} / \frac{1}{2}(V_{GS}-V_T)^2 = 40\times10^{-3}/\frac{1}{2}(5-0{,}7)^2 = 40/(0{,}5\times18{,}49)=4{,}33\,\text{mA/V}^2$</span></div>
+      <div class="step"><div class="num">2</div><span>Corriente en cada FET del par: $I_{DS1}=I_{DS2}=I_o/2=50\,\mu\text{A}$</span></div>
+      <div class="step"><div class="num">3</div><span>Punto de operación: $V_{GS_Q}=V_T+\sqrt{\frac{2I_{DS}}{k_n}}=0{,}7+\sqrt{\frac{100\times10^{-6}}{4{,}33\times10^{-3}}}=0{,}7+0{,}152=0{,}852\,\text{V}$</span></div>
+      <div class="step"><div class="num">4</div><span>$g_m=\sqrt{2k_n I_{DS}}=\sqrt{2\times4{,}33\times10^{-3}\times50\times10^{-6}}=0{,}658\,\text{mA/V}$</span></div>
+      <div class="step"><div class="num">5</div><span>$g_{os}=200\,\mu\text{S}@10\text{mA}$, escalar a 50µA: $g_{os}=200\times(50/10000)=1\,\mu\text{S} \Rightarrow r_o=1/g_{os}=1\,\text{M}\Omega$</span></div>
+      <div class="step"><div class="num">6</div><span>Con carga activa PMOS ($r_{op}$ también ~1MΩ): $A_{vd} = -g_m(r_{on}\|r_{op}) = -0{,}658\times10^{-3}\times500\times10^3 = -329$</span></div>
+      <div class="step"><div class="num">7</div><span>$R_{od} = r_{on}\|r_{op} = 500\,\text{k}\Omega$</span></div>
+    </div>
+  </details>
+
+  <details class="exercise">
+    <summary>💡 Solución — Parte b) Fuente Cascode MOSFET</summary>
+    <div class="sol">
+      <p>La fuente cascode apila dos transistores PMOS: T3 (espejo básico) + T4 (compuerta común) para aumentar la Ro.</p>
+      <div class="step"><div class="num">1</div><span>Para Io=100µA con PMOS ($|k_p|=I_{DS(ON)}/\frac{1}{2}(|V_{GS}|-|V_T|)^2=16/(0{,}5\times18{,}49)=1{,}73\,\text{mA/V}^2$)</span></div>
+      <div class="step"><div class="num">2</div><span>$|V_{GSQ}|=|V_T|+\sqrt{2I_o/k_p}=0{,}7+\sqrt{200\times10^{-6}/1{,}73\times10^{-3}}=0{,}7+0{,}340=1{,}04\,\text{V}$</span></div>
+      <div class="step"><div class="num">3</div><span>Poner $V_{GS3}=V_{GS4}=−1{,}04\text{V}$ mediante resistores de polarización desde VCC.</span></div>
+      <div class="step"><div class="num">4</div><span>Verificar saturación: $|V_{DS}|>|V_{GS}|-|V_T|=0{,}34\,\text{V}$. Con VCC=12V y la tensión de salida forzada en −7V, ambos PMOS tienen $|V_{DS}|$ suficiente ✓</span></div>
+      <div class="step"><div class="num">5</div><span>$R_o^{cascode} = g_{m4}\cdot r_{o4}\cdot r_{o3} \gg r_{o}$ → fuente ideal para el diferencial</span></div>
+    </div>
+  </details>
+</div>
+
+<!-- EJ 3 -->
+<div class="card" id="ej3">
+  <h3>📝 Ejercicio 3 — OpAmp Inversor + Offset (Final 2026-02-10 P3)</h3>
+  <div class="callout info"><span class="icon">📋</span><span><strong>Enunciado:</strong><br>
+  a) $v_{o_{max}}=6\text{V}$ con $i_{s_{max}}=200\,\mu\text{A}$, $R_S=10\,\text{k}\Omega$. Diseñar $R_F$. Expresión $v_o = f(i_s)$.<br>
+  b) Calcular $V_{out_{offset}}$ usando los valores de la hoja de datos.</span></div>
+
+  <details class="exercise">
+    <summary>💡 Solución — Parte a) Diseño Rf y expresión de salida</summary>
+    <div class="sol">
+      <div class="step"><div class="num">1</div><span>El generador de corriente $i_s$ con $R_S$ en paralelo ve la resistencia de entrada del inversor = R1 (masa virtual). La tensión en R1: $V_{in} = i_s \cdot (R_S \| R_1)$. Si $R_1 \gg R_S$, entonces $V_{in} \approx i_s \cdot R_S$.</span></div>
+      <div class="step"><div class="num">2</div><span>$V_{out} = -\dfrac{R_F}{R_1}\cdot V_{in} = -\dfrac{R_F}{R_1}\cdot i_s\cdot R_S$. Expresión: $v_o = -\dfrac{R_F \cdot R_S}{R_1}\cdot i_s$</span></div>
+      <div class="step"><div class="num">3</div><span>Para $v_{o_{max}}=6\text{V}$ con $i_{s_{max}}=200\,\mu\text{A}$: $6 = \dfrac{R_F\cdot10^4}{R_1}\cdot200\times10^{-6}$</span></div>
+      <div class="step"><div class="num">4</div><span>Si $R_1=R_S=10\,\text{k}\Omega$: $6 = R_F\cdot200\times10^{-6} \Rightarrow R_F = 6/(200\times10^{-6}) = \mathbf{30\,\text{k}\Omega}$</span></div>
+      <div class="step"><div class="num">5</div><span>Por lo tanto: $\boxed{v_o = -R_F\cdot i_s = -30\times10^3\cdot i_s}$ (transimpedancia = 30 kΩ)</span></div>
+    </div>
+  </details>
+
+  <details class="exercise">
+    <summary>💡 Solución — Parte b) Cálculo de tensión de offset</summary>
+    <div class="sol">
+      <p>Con $R_3 = R_1\|R_F = 10\|30 = 7{,}5\,\text{k}\Omega$ conectado en la entrada (+):</p>
+      <div class="step"><div class="num">1</div><span><strong>Error por $V_{io}$:</strong> $V_{out_{Vio}} = V_{io}\left(1+\dfrac{R_F}{R_1}\right) = V_{io}\cdot\left(1+3\right) = 4\cdot V_{io}$<br>Si $V_{io}=1\,\text{mV}$ (típico 741): $V_{out_{Vio}} = 4\,\text{mV}$; si $V_{io}=6\,\text{mV}$ (máx): $24\,\text{mV}$</span></div>
+      <div class="step"><div class="num">2</div><span><strong>Error por $I_{io}$:</strong> Con $R_3$ colocado, el error residual es $V_{out_{Iio}} = I_{io}\cdot R_F = I_{io}\cdot30\,\text{k}\Omega$<br>Si $I_{io}=20\,\text{nA}$ (típico): $V_{out_{Iio}} = 20\times10^{-9}\times30\times10^3 = 0{,}6\,\text{mV}$</span></div>
+      <div class="step"><div class="num">3</div><span><strong>Offset total (peor caso):</strong> $V_{out_{off}} = 4\cdot V_{io} + I_{io}\cdot R_F$ → en peor caso 24 mV + 6 mV = 30 mV</span></div>
+      <div class="step"><div class="num">4</div><span>Comparar con señal máxima 6V → error = 0,5% en condiciones típicas. Aceptable para muchas aplicaciones.</span></div>
+    </div>
+  </details>
+</div>
+
+<!-- EJ 4 -->
+<div class="card" id="ej4">
+  <h3>📝 Ejercicio 4 — Diseño de Fuente de Alimentación Completa</h3>
+  <div class="callout info"><span class="icon">📋</span><span><strong>Enunciado tipo:</strong> Diseñar una fuente de alimentación que provea Vo=9V, Io_max=500mA, Γ≤5%. Red: 220V/50Hz. Elegir todos los componentes.</span></div>
+
+  <details class="exercise">
+    <summary>💡 Solución paso a paso</summary>
+    <div class="sol">
+      <div class="step"><div class="num">1</div><span><strong>Topología:</strong> Puente OC (F.U.=81,5%, TPI más baja, sin punto medio)</span></div>
+      <div class="step"><div class="num">2</div><span><strong>Resistencia de carga:</strong> $R_L = V_o/I_o = 9/0{,}5 = 18\,\Omega$</span></div>
+      <div class="step"><div class="num">3</div><span><strong>$R_T$ estimada:</strong> $R_T \approx 10\%\cdot R_L = 1{,}8\,\Omega$ → $R_T/R_L = 10\%$</span></div>
+      <div class="step"><div class="num">4</div><span><strong>Curvas de Schade</strong> para $\Gamma=5\%$, $R_T/R_L=10\%$: $\omega C R_L \approx 12$<br>$C = 12/(\omega R_L) = 12/(314\times18) = 2{,}12\,\text{mF}$ → <strong>2200 µF comercial</strong></span></div>
+      <div class="step"><div class="num">5</div><span><strong>Tensión secundario:</strong> $\omega C R_L = 12\times2200/2120\approx12{,}5$. Schade: $V_{med}/V_p\approx0{,}78$. $V_p = 9/0{,}78 = 11{,}5\,\text{V}$, $V_L=V_p/\sqrt{2}=8{,}1\,\text{V}_{rms}$</span></div>
+      <div class="step"><div class="num">6</div><span><strong>Transformador:</strong> $n=V_L/220 = 8{,}1/220 = 0{,}037$. Corriente secundario $\approx 1{,}11\times I_o=555\,\text{mA}_{rms}$. VA = $8{,}1\times0{,}555=4{,}5\,\text{VA}$</span></div>
+      <div class="step"><div class="num">7</div><span><strong>Corrientes de diodo:</strong> $I_{FAV}=0{,}5\times500=250\,\text{mA}$; $I_{FRMS}=0{,}785\times500=392\,\text{mA}$; $I_{FM}\approx5{,}5\times250=1{,}375\,\text{A}$</span></div>
+      <div class="step"><div class="num">8</div><span><strong>TPI:</strong> $=1{,}57\times9=14{,}1\,\text{V}$. Margen ×2: $>28\,\text{V}$</span></div>
+      <div class="step"><div class="num">9</div>
+        <span><strong>Componentes elegidos:</strong>
+        <ul style="padding-left:1.2rem;margin-top:.3rem">
+          <li>Diodos: <strong>1N4001</strong> (1A, 50V PIV) ×4 (o puente integrado DB104)</li>
+          <li>Capacitor: <strong>2200 µF / 25V</strong> electrolítico</li>
+          <li>Transformador: <strong>220V / 9V, 5VA</strong></li>
+        </ul></span>
+      </div>
+    </div>
+  </details>
+</div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- FÓRMULAS RÁPIDAS -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section id="formulas">
+<div class="day-header" style="background:#58a6ff12;border:1px solid #58a6ff30;color:var(--accent)">
+  <span>📋</span>
+  <span>Hoja de Fórmulas Rápidas — Semana 4</span>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <h3>⛓️ Multietapas</h3>
+    <div class="formula-box">
+      $A_{vT} = \prod A_{vi}$ (con cargas reales)<br>
+      <strong>Darlington:</strong> $h_{FE_{eq}}=h_{FE1}\cdot h_{FE2}$; $V_{BE_{eq}}=1{,}2\,\text{V}$<br>
+      <strong>Cascode:</strong> $A_v=-g_m R_C$; $R_o=h_{fe}\cdot r_o$<br>
+      <strong>741 AOL:</strong> $A_{vd1}\approx570$; $A_{v2}\approx-454$; $A_{OL}\approx258{,}780$<br>
+      $G_{m2}=\frac{g_{m17}}{1+g_{m17}R_8}=6{,}9\,\text{mA/V}$; $R_{o2}=74\,\text{k}\Omega$
+    </div>
+  </div>
+  <div class="card">
+    <h3>🔺 OpAmps</h3>
+    <div class="formula-box">
+      <strong>Inversor:</strong> $A_v=-R_f/R_1$; $R_i=R_1$<br>
+      <strong>No inv:</strong> $A_v=1+R_f/R_1$; $R_i\to\infty$<br>
+      <strong>Integrador:</strong> $V_o=-\frac{1}{RC}\int v_{in}\,dt$<br>
+      <strong>Diferenciador:</strong> $V_o=-RC\,\frac{dv_{in}}{dt}$<br>
+      <strong>Offset:</strong> $V_{out_{off}}=V_{io}(1+R_f/R_1)+I_{io}R_f$<br>
+      $R_{comp}=R_1\|R_f$; $CMRR[\text{dB}]=20\log(A_d/A_c)$
+    </div>
+  </div>
+  <div class="card">
+    <h3>🔌 Rectificadores</h3>
+    <div class="formula-box">
+      <strong>MO:</strong> $V_o=0{,}45V_L$; $\Gamma=121\%$; TPI=$3{,}14V_o$<br>
+      <strong>OC/Puente:</strong> $V_o=0{,}90V_L$; $\Gamma=48{,}2\%$; TPI=$1{,}57V_o$<br>
+      $I_{FAV}=0{,}5I_o$; $I_{FRMS}=0{,}785I_o$<br>
+      F.U. Puente = 81,5%
+    </div>
+  </div>
+  <div class="card">
+    <h3>🧲 Filtro C + Reguladores</h3>
+    <div class="formula-box">
+      $\tau=R_LC$; $\Gamma\%=\frac{100}{\sqrt{3}(4\omega C R_L - \omega T)}$<br>
+      $V_{med}\approx V_p(1-T/4\tau)$<br>
+      <strong>Zener:</strong> $R_S=(V_{in}-V_z)/(I_{z_{min}}+I_{o_{max}})$<br>
+      <strong>Reg. con BJT:</strong> $V_o=V_z+V_{BE}$; $R_{of}=1/g_m$<br>
+      <strong>Schade:</strong> $C=\omega CR_L/(\omega R_L)$; usar $R_T/R_L$ como parámetro
+    </div>
+  </div>
+</div>
+
+<div class="callout ok" style="margin-top:1.5rem">
+  <span class="icon">🏆</span>
+  <span>
+    <strong>Lo que siempre cae en finales:</strong>
+    🔴 Diferencial BJT/MOS (Avd, Avc, CMRR) · 
+    🔴 Fuente de corriente (espejo, Widlar, cascode) · 
+    🔴 Monoetapa EC/FC · 
+    🟡 Régimen térmico · 
+    🟡 OpAmp con offset · 
+    🟡 Multietapas acoplamiento directo
+  </span>
+</div>
+</section>
+
+</main>
+
+<script>
+// Scroll spy
+const links = document.querySelectorAll('nav#sidebar a[href^="#"]');
+// ── CHECKLIST ──
+const CL_KEY = 'ea1_s4_cl';
+function clLoad(){
+  const d=JSON.parse(localStorage.getItem(CL_KEY)||'{}');
+  document.querySelectorAll('#cl-grid input[type=checkbox]').forEach(cb=>{
+    cb.checked=!!d[cb.dataset.key];
+    cb.closest('.cl-item').classList.toggle('done',cb.checked);
+  });
+  clUpdate();
+}
+function clSave(){
+  const d={};
+  document.querySelectorAll('#cl-grid input[type=checkbox]').forEach(cb=>{
+    d[cb.dataset.key]=cb.checked;
+    cb.closest('.cl-item').classList.toggle('done',cb.checked);
+  });
+  localStorage.setItem(CL_KEY,JSON.stringify(d));
+  clUpdate();
+}
+function clUpdate(){
+  const cbs=[...document.querySelectorAll('#cl-grid input[type=checkbox]')];
+  const done=cbs.filter(c=>c.checked).length;
+  const total=cbs.length;
+  document.getElementById('cl-bar').style.width=(total?done/total*100:0)+'%';
+  document.getElementById('cl-pct').textContent=done+' / '+total+' completados';
+  clGlobal();
+}
+function clGlobal(){
+  const cfg=[{key:'ea1_s1_cl',total:13},{key:'ea1_s2_cl',total:13},{key:'ea1_s3_cl',total:14},{key:'ea1_s4_cl',total:16}];
+  let done=0,total=0;
+  cfg.forEach(c=>{const d=JSON.parse(localStorage.getItem(c.key)||'{}');done+=Object.values(d).filter(v=>v).length;total+=c.total;});
+  const pct=Math.round(done/total*100);
+  document.getElementById('cl-bar-global').style.width=pct+'%';
+  document.getElementById('cl-pct-global').textContent=done+' / '+total+' completados — '+pct+'%';
+}
+function clToggle(){
+  const b=document.getElementById('cl-body');
+  const btn=document.getElementById('cl-btn');
+  b.style.display=b.style.display==='none'?'block':'none';
+  btn.classList.toggle('open',b.style.display!=='none');
+}
+clLoad();
+
+// ── MOBILE SIDEBAR ──
+function toggleSidebar(){
+  const s=document.getElementById('sidebar');
+  const o=document.getElementById('overlay');
+  const open=s.classList.toggle('open');
+  o.classList.toggle('open',open);
+  document.body.style.overflow=open?'hidden':'';
+}
+function closeSidebar(){
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('open');
+  document.body.style.overflow='';
+}
+document.querySelectorAll('#sidebar a').forEach(a=>{
+  a.addEventListener('click',()=>{ if(window.innerWidth<=768) closeSidebar(); });
+});
+
+const sections = [...links].map(l=>document.querySelector(l.getAttribute('href'))).filter(Boolean);
+const io = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      links.forEach(l=>l.classList.remove('active'));
+      const a = document.querySelector(`nav#sidebar a[href="#${e.target.id}"]`);
+      if(a) a.classList.add('active');
+    }
+  });
+},{threshold:0.3});
+sections.forEach(s=>io.observe(s));
+</script>
+</body>
+</html>

@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EA1 — Plan de Estudio Final</title>
+<style>
+:root {
+  --bg:      #0d1117;
+  --surface: #161b22;
+  --s2:      #21262d;
+  --border:  #30363d;
+  --text:    #e6edf3;
+  --muted:   #8b949e;
+  --s1:      #58a6ff;
+  --s2c:     #3fb950;
+  --s3:      #d29922;
+  --s4:      #bc8cff;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:'Segoe UI',system-ui,sans-serif;
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;
+  padding:3rem 1.5rem 4rem;
+}
+header{text-align:center;margin-bottom:3.5rem}
+header h1{font-size:2.2rem;font-weight:800;letter-spacing:-.02em;margin-bottom:.5rem}
+header p{color:var(--muted);font-size:.95rem}
+.badge-examen{
+  display:inline-block;margin-top:.8rem;
+  background:#f8514920;border:1px solid #f8514960;color:#ff7b72;
+  font-size:.78rem;font-weight:600;padding:.3rem .9rem;border-radius:20px;
+  letter-spacing:.04em;
+}
+/* GRID */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:1.5rem;
+  width:100%;max-width:860px;
+}
+@media(max-width:640px){
+  .grid{grid-template-columns:1fr}
+  body{padding:1.5rem .9rem 3rem}
+  header h1{font-size:1.55rem}
+  header p{font-size:.88rem}
+  .week-title{font-size:1.05rem}
+  .week-card{padding:1.2rem 1.2rem}
+  .week-footer{flex-direction:column;align-items:flex-start;gap:.3rem}
+  .progress-wrap{margin-bottom:1.8rem}
+  .bar-bg{height:8px}
+}
+/* CARD */
+.week-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:14px;padding:1.6rem 1.8rem;
+  text-decoration:none;color:var(--text);
+  transition:transform .18s, box-shadow .18s, border-color .18s;
+  display:flex;flex-direction:column;gap:.9rem;
+  position:relative;overflow:hidden;
+}
+.week-card::before{
+  content:'';position:absolute;inset:0;
+  opacity:0;transition:opacity .18s;
+}
+.week-card:hover{transform:translateY(-4px);box-shadow:0 12px 40px #00000055}
+.week-card:hover::before{opacity:1}
+.week-card.s1{border-top:3px solid var(--s1)}
+.week-card.s1:hover{border-color:var(--s1);box-shadow:0 12px 40px #58a6ff22}
+.week-card.s2c{border-top:3px solid var(--s2c)}
+.week-card.s2c:hover{border-color:var(--s2c);box-shadow:0 12px 40px #3fb95022}
+.week-card.s3{border-top:3px solid var(--s3)}
+.week-card.s3:hover{border-color:var(--s3);box-shadow:0 12px 40px #d2992222}
+.week-card.s4{border-top:3px solid var(--s4)}
+.week-card.s4:hover{border-color:var(--s4);box-shadow:0 12px 40px #bc8cff22}
+.week-num{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.week-title{font-size:1.25rem;font-weight:700}
+.week-dates{font-size:.78rem;color:var(--muted);margin-top:-.3rem}
+.topics{display:flex;flex-direction:column;gap:.35rem}
+.topic{
+  display:flex;align-items:flex-start;gap:.5rem;
+  font-size:.82rem;line-height:1.4;
+}
+.topic .dot{
+  width:6px;height:6px;border-radius:50%;
+  flex-shrink:0;margin-top:.35rem;
+}
+.s1 .dot{background:var(--s1)}
+.s2c .dot{background:var(--s2c)}
+.s3 .dot{background:var(--s3)}
+.s4 .dot{background:var(--s4)}
+.week-footer{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-top:auto;padding-top:.6rem;border-top:1px solid var(--border);
+  font-size:.78rem;color:var(--muted);
+}
+.arrow{font-size:1rem;transition:transform .18s}
+.week-card:hover .arrow{transform:translateX(5px)}
+/* PROGRESS BAR */
+.progress-wrap{width:100%;max-width:860px;margin-bottom:2.5rem}
+.progress-label{display:flex;justify-content:space-between;font-size:.78rem;color:var(--muted);margin-bottom:.4rem}
+.bar-bg{background:var(--s2);border-radius:20px;height:6px;overflow:hidden}
+.bar-fill{height:100%;border-radius:20px;
+  background:linear-gradient(90deg,var(--s1),var(--s2c),var(--s3),var(--s4));
+  width:0%;transition:width 1.2s cubic-bezier(.4,0,.2,1);
+}
+/* MINI BARS per card */
+.mini-bar-bg{background:var(--s2);border-radius:20px;height:5px;overflow:hidden;margin:.6rem 0 .3rem}
+.mini-bar-fill{height:100%;border-radius:20px;width:0%;transition:width .8s ease}
+.mini-bar-fill.s1{background:var(--s1)}
+.mini-bar-fill.s2c{background:var(--s2c)}
+.mini-bar-fill.s3{background:var(--s3)}
+.mini-bar-fill.s4{background:var(--s4)}
+.mini-pct{font-size:.72rem;color:var(--muted);display:flex;justify-content:space-between;margin-bottom:.2rem}
+/* FOOTER */
+footer{margin-top:3rem;font-size:.75rem;color:var(--muted);text-align:center}
+footer span{color:#58a6ff}
+</style>
+</head>
+<body>
+
+<header>
+  <p style="font-size:.8rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:.4rem">UTN · Electrónica Aplicada I</p>
+  <h1>📐 Plan de Estudio — Final EA1</h1>
+  <p>1 mes · 4 semanas · de cero al final</p>
+  <span class="badge-examen">🎯 Examen: ~24 junio 2026</span>
+</header>
+
+<!-- PROGRESS -->
+<div class="progress-wrap">
+  <div class="progress-label">
+    <span>Progreso del plan</span>
+    <span id="pct">0%</span>
+  </div>
+  <div class="bar-bg"><div class="bar-fill" id="bar"></div></div>
+</div>
+
+<!-- CARDS -->
+<div class="grid">
+
+  <a href="Semana1_Completa.html" class="week-card s1">
+    <div>
+      <div class="week-num">Semana 1</div>
+      <div class="week-title">Fundamentos BJT & MOSFET</div>
+      <div class="week-dates">25 mayo – 1 junio</div>
+    </div>
+    <div class="topics">
+      <div class="topic"><div class="dot"></div><span>Diodo: curva IV, modelos, rectificación básica</span></div>
+      <div class="topic"><div class="dot"></div><span>BJT: polarización EC/CC/BC, recta de carga estática</span></div>
+      <div class="topic"><div class="dot"></div><span>MOSFET: canal N/P, saturación, triodo, curvas</span></div>
+      <div class="topic"><div class="dot"></div><span>Ejercicios de punto Q y excursión máxima</span></div>
+    </div>
+    <div class="week-footer">
+      <span>Semana base — todo el examen depende de acá</span>
+      <span class="arrow">→</span>
+    </div>
+    <div class="mini-pct"><span>Semana 1</span><span id="mini-pct-s1">0%</span></div>
+    <div class="mini-bar-bg"><div class="mini-bar-fill s1" id="mini-s1"></div></div>
+  </a>
+
+  <a href="Semana2_Completa.html" class="week-card s2c">
+    <div>
+      <div class="week-num">Semana 2</div>
+      <div class="week-title">Régimen Límite & Señal Débil</div>
+      <div class="week-dates">2 – 8 junio</div>
+    </div>
+    <div class="topics">
+      <div class="topic"><div class="dot"></div><span>Régimen límite, potencia, disipadores, SOA</span></div>
+      <div class="topic"><div class="dot"></div><span>Modelo híbrido BJT (hie, hfe, hoe) y FET (gm, gos)</span></div>
+      <div class="topic"><div class="dot"></div><span>Monoetapas EC, CC, BC, FC, DC, GC — Av, Ri, Ro</span></div>
+      <div class="topic"><div class="dot"></div><span>Degeneración de emisor, bootstrap, recta dinámica</span></div>
+    </div>
+    <div class="week-footer">
+      <span>Siempre aparece en finales 🔴</span>
+      <span class="arrow">→</span>
+    </div>
+    <div class="mini-pct"><span>Semana 2</span><span id="mini-pct-s2">0%</span></div>
+    <div class="mini-bar-bg"><div class="mini-bar-fill s2c" id="mini-s2"></div></div>
+  </a>
+
+  <a href="Semana3_Completa.html" class="week-card s3">
+    <div>
+      <div class="week-num">Semana 3</div>
+      <div class="week-title">Diferencial · Fuentes · LM741</div>
+      <div class="week-dates">9 – 15 junio</div>
+    </div>
+    <div class="topics">
+      <div class="topic"><div class="dot"></div><span>Amplificador diferencial BJT y MOSFET (Avd, Avc, CMRR)</span></div>
+      <div class="topic"><div class="dot"></div><span>Fuentes de corriente: espejo, Widlar, cascode, Wilson</span></div>
+      <div class="topic"><div class="dot"></div><span>Carga activa, rango dinámico diferencial</span></div>
+      <div class="topic"><div class="dot"></div><span>Análisis LM741 primera etapa completo</span></div>
+    </div>
+    <div class="week-footer">
+      <span>Diferencial + fuente de corriente 🔴🔴</span>
+      <span class="arrow">→</span>
+    </div>
+    <div class="mini-pct"><span>Semana 3</span><span id="mini-pct-s3">0%</span></div>
+    <div class="mini-bar-bg"><div class="mini-bar-fill s3" id="mini-s3"></div></div>
+  </a>
+
+  <a href="Semana4_Completa.html" class="week-card s4">
+    <div>
+      <div class="week-num">Semana 4</div>
+      <div class="week-title">Multietapas · OpAmps · Fuentes · Simulacros</div>
+      <div class="week-dates">16 – 24 junio</div>
+    </div>
+    <div class="topics">
+      <div class="topic"><div class="dot"></div><span>Multietapas: Darlington, Cascode, LM741 2ª etapa</span></div>
+      <div class="topic"><div class="dot"></div><span>OpAmps: inversor, no inversor, integrador, offset, CMRR</span></div>
+      <div class="topic"><div class="dot"></div><span>Fuentes: rectificadores, filtro C, reguladores Zener+BJT</span></div>
+      <div class="topic"><div class="dot"></div><span>4 ejercicios tipo final 2026 con solución completa</span></div>
+    </div>
+    <div class="week-footer">
+      <span>80% práctica — simulacros contra el reloj ⏱️</span>
+      <span class="arrow">→</span>
+    </div>
+    <div class="mini-pct"><span>Semana 4</span><span id="mini-pct-s4">0%</span></div>
+    <div class="mini-bar-bg"><div class="mini-bar-fill s4" id="mini-s4"></div></div>
+  </a>
+
+</div>
+
+<!-- QUICK REFERENCE -->
+<div style="width:100%;max-width:860px;margin-top:2rem;
+  background:#161b22;border:1px solid #30363d;border-radius:12px;
+  padding:1.2rem 1.6rem;display:flex;flex-wrap:wrap;gap:1rem;align-items:center">
+  <span style="font-size:.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;flex-shrink:0">Lo que siempre cae</span>
+  <div style="display:flex;flex-wrap:wrap;gap:.5rem">
+    <span style="background:#f8514920;border:1px solid #f8514950;color:#ff7b72;font-size:.75rem;padding:.2rem .65rem;border-radius:12px">🔴 Diferencial BJT/MOS</span>
+    <span style="background:#f8514920;border:1px solid #f8514950;color:#ff7b72;font-size:.75rem;padding:.2rem .65rem;border-radius:12px">🔴 Fuente de corriente</span>
+    <span style="background:#f8514920;border:1px solid #f8514950;color:#ff7b72;font-size:.75rem;padding:.2rem .65rem;border-radius:12px">🔴 Monoetapa EC/FC</span>
+    <span style="background:#d2992220;border:1px solid #d2992250;color:#e3b341;font-size:.75rem;padding:.2rem .65rem;border-radius:12px">🟡 Régimen térmico</span>
+    <span style="background:#d2992220;border:1px solid #d2992250;color:#e3b341;font-size:.75rem;padding:.2rem .65rem;border-radius:12px">🟡 OpAmp offset/diseño</span>
+    <span style="background:#d2992220;border:1px solid #d2992250;color:#e3b341;font-size:.75rem;padding:.2rem .65rem;border-radius:12px">🟡 Multietapas</span>
+  </div>
+</div>
+
+<footer>
+  Generado con ❤️ · EA1 · UTN-FRBA · <span>2026</span>
+</footer>
+
+<script>
+window.addEventListener('load', () => {
+  const cfg = [
+    {key:'ea1_s1_cl', total:13, id:'mini-s1', pid:'mini-pct-s1'},
+    {key:'ea1_s2_cl', total:13, id:'mini-s2', pid:'mini-pct-s2'},
+    {key:'ea1_s3_cl', total:14, id:'mini-s3', pid:'mini-pct-s3'},
+    {key:'ea1_s4_cl', total:16, id:'mini-s4', pid:'mini-pct-s4'},
+  ];
+  let totalDone = 0, totalAll = 0;
+  setTimeout(() => {
+    cfg.forEach(c => {
+      const d = JSON.parse(localStorage.getItem(c.key) || '{}');
+      const done = Object.values(d).filter(v => v).length;
+      const pct = Math.round(done / c.total * 100);
+      document.getElementById(c.id).style.width = pct + '%';
+      document.getElementById(c.pid).textContent = pct + '%';
+      totalDone += done;
+      totalAll += c.total;
+    });
+    const globalPct = Math.round(totalDone / totalAll * 100);
+    document.getElementById('bar').style.width = globalPct + '%';
+    document.getElementById('pct').textContent = globalPct + '% (' + totalDone + '/' + totalAll + ' temas)';
+  }, 300);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EA1 · Semana 1 Completa — Diodo, BJT, MOSFET + Ejercicios</title>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" defer></script>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface2: #21262d;
+      --surface3: #2d333b;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --red: #ff7b72;
+      --red-bg: #3d1c1c;
+      --yellow: #e3b341;
+      --yellow-bg: #2e2416;
+      --green: #3fb950;
+      --green-bg: #122117;
+      --blue: #58a6ff;
+      --blue-bg: #0d2545;
+      --purple: #bc8cff;
+      --purple-bg: #1e1533;
+      --cyan: #39d0d8;
+      --orange: #f0883e;
+      --accent: #6e40c9;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-size: 15px;
+      line-height: 1.75;
+      display: flex;
+    }
+
+    /* ── Sidebar ── */
+    aside {
+      width: 260px;
+      min-height: 100vh;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 1.2rem 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+    .sidebar-logo {
+      padding: .8rem 1.2rem 1rem;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--text);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: .8rem;
+    }
+    .sidebar-logo span { color: var(--purple); }
+    .sidebar-section { padding: .3rem 1.2rem .1rem; font-size: .7rem;
+      text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin-top: .6rem; }
+    aside a {
+      display: flex; align-items: center; gap: .5rem;
+      padding: .38rem 1.2rem; font-size: .84rem; color: var(--muted);
+      text-decoration: none; transition: background .12s, color .12s;
+      border-left: 2px solid transparent;
+    }
+    aside a:hover { background: var(--surface2); color: var(--text); border-left-color: var(--accent); }
+    aside a.active { background: var(--surface2); color: var(--blue); border-left-color: var(--blue); }
+    aside a .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+    /* ── Main ── */
+    main { flex: 1; min-width: 0; padding: 2rem 2.5rem 5rem; max-width: 900px; }
+
+    /* ── Header banner ── */
+    .banner {
+      background: linear-gradient(135deg, #1e0a3c 0%, #0d2545 50%, #122117 100%);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2rem 2rem 1.5rem;
+      margin-bottom: 2.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .banner::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+      background: radial-gradient(ellipse at 70% 50%, rgba(110,64,201,.15) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .banner h1 { font-size: 1.7rem; font-weight: 700; color: #fff; }
+    .banner h1 span { color: var(--purple); }
+    .banner p { color: var(--muted); margin-top: .3rem; font-size: .9rem; }
+    .banner .pills { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+    .pill { background: var(--surface2); border: 1px solid var(--border);
+      padding: .25rem .75rem; border-radius: 99px; font-size: .78rem; color: var(--muted); }
+
+    /* ── Day marker ── */
+    .day-marker {
+      display: flex; align-items: center; gap: .8rem;
+      margin: 2.5rem 0 1rem;
+    }
+    .day-badge {
+      background: var(--surface2); border: 1px solid var(--border);
+      padding: .3rem .9rem; border-radius: 6px;
+      font-size: .78rem; font-weight: 700; white-space: nowrap;
+      text-transform: uppercase; letter-spacing: .06em;
+    }
+    .day-marker hr { flex: 1; border: none; border-top: 1px solid var(--border); }
+
+    /* ── Section headers ── */
+    h2 {
+      font-size: 1.25rem; font-weight: 700;
+      margin: 2rem 0 .8rem;
+      display: flex; align-items: center; gap: .6rem;
+    }
+    h2 .icon { font-size: 1.1rem; }
+    h3 {
+      font-size: .82rem; text-transform: uppercase; letter-spacing: .09em;
+      color: var(--cyan); margin: 1.5rem 0 .5rem; font-weight: 600;
+    }
+    h4 { font-size: .95rem; color: var(--purple); margin: 1rem 0 .3rem; font-weight: 600; }
+    p { margin: .45rem 0; }
+
+    /* ── Math ── */
+    .math {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 6px; padding: .9rem 1.2rem;
+      margin: .7rem 0; overflow-x: auto; text-align: center;
+    }
+
+    /* ── Tables ── */
+    .tbl-wrap { overflow-x: auto; margin: .7rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: .88rem; min-width: 400px; }
+    th {
+      background: var(--surface2); color: var(--cyan);
+      padding: .5rem .8rem; text-align: left;
+      border-bottom: 2px solid var(--border);
+      font-size: .78rem; text-transform: uppercase; letter-spacing: .06em;
+    }
+    td { padding: .45rem .8rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--surface2); }
+
+    /* ── Callouts ── */
+    .callout {
+      border-radius: 6px; padding: .75rem 1rem .75rem 1.1rem;
+      margin: .7rem 0; font-size: .88rem; border-left: 3px solid;
+      display: flex; gap: .6rem;
+    }
+    .callout .ico { font-size: 1.1rem; flex-shrink: 0; margin-top: .05rem; }
+    .callout.tip   { background: var(--green-bg);  border-color: var(--green);  color: #b3f0be; }
+    .callout.warn  { background: var(--yellow-bg); border-color: var(--yellow); color: #fde9a6; }
+    .callout.info  { background: var(--blue-bg);   border-color: var(--blue);   color: #aacfff; }
+    .callout.danger{ background: var(--red-bg);    border-color: var(--red);    color: #ffb8b3; }
+
+    /* ── Code ── */
+    code {
+      background: var(--surface3); color: var(--yellow);
+      padding: .1em .4em; border-radius: 4px; font-size: .86em;
+      font-family: 'Cascadia Code', 'Fira Code', monospace;
+    }
+    pre {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 1rem 1.2rem; overflow-x: auto; margin: .7rem 0;
+    }
+    pre code {
+      background: none; padding: 0; color: var(--green); font-size: .84rem; line-height: 1.65;
+    }
+
+    /* ── Cards grid ── */
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: .7rem; margin: .7rem 0; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: .9rem 1rem; font-size: .87rem;
+    }
+    .card-title { font-weight: 700; color: var(--cyan); margin-bottom: .45rem; }
+    .card-row { display: flex; justify-content: space-between; padding: .12rem 0; }
+    .card-row .lbl { color: var(--muted); }
+    .card-row .val { color: var(--text); font-weight: 500; }
+
+    /* ── Chip ── */
+    .chip {
+      display: inline-block; padding: .15rem .55rem; border-radius: 4px;
+      font-size: .76rem; font-weight: 600; margin: .1rem;
+    }
+    .c-red    { background: var(--red-bg);    color: var(--red); }
+    .c-yellow { background: var(--yellow-bg); color: var(--yellow); }
+    .c-green  { background: var(--green-bg);  color: var(--green); }
+    .c-blue   { background: var(--blue-bg);   color: var(--blue); }
+    .c-purple { background: var(--purple-bg); color: var(--purple); }
+
+    /* ── Exercise ── */
+    .exercise {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; margin: 1.2rem 0; overflow: hidden;
+    }
+    .ex-header {
+      padding: .8rem 1.1rem;
+      display: flex; align-items: center; gap: .7rem;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer; user-select: none;
+      background: var(--surface2);
+    }
+    .ex-num {
+      background: var(--accent); color: #fff;
+      width: 26px; height: 26px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .78rem; font-weight: 700; flex-shrink: 0;
+    }
+    .ex-title { font-weight: 600; font-size: .95rem; flex: 1; }
+    .ex-diff { font-size: .75rem; padding: .15rem .5rem; border-radius: 99px; font-weight: 600; }
+    .diff-easy   { background: var(--green-bg);  color: var(--green); }
+    .diff-medium { background: var(--yellow-bg); color: var(--yellow); }
+    .diff-hard   { background: var(--red-bg);    color: var(--red); }
+    .ex-toggle { color: var(--muted); font-size: .85rem; transition: transform .2s; }
+    .ex-body { padding: 1.1rem; }
+    .ex-body p:first-child { margin-top: 0; }
+
+    /* Solution collapsible */
+    details { margin: .8rem 0 0; }
+    summary {
+      cursor: pointer; color: var(--blue); font-size: .85rem; font-weight: 600;
+      padding: .5rem .8rem; background: var(--blue-bg); border-radius: 6px;
+      list-style: none; display: flex; align-items: center; gap: .4rem;
+    }
+    summary::before { content: '▶'; font-size: .7rem; transition: transform .2s; }
+    details[open] summary::before { transform: rotate(90deg); }
+    details[open] { border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+    details[open] summary { border-radius: 6px 6px 0 0; }
+    .solution { padding: 1rem; background: var(--surface); font-size: .9rem; }
+
+    /* ── Progress bar ── */
+    .progress-section {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 1rem 1.2rem; margin-bottom: 2rem;
+    }
+    .progress-section h3 { margin: 0 0 .6rem; }
+    .progress-bar { background: var(--surface3); border-radius: 99px; height: 8px; margin: .3rem 0 .15rem; }
+    .progress-fill { background: linear-gradient(90deg, var(--accent), var(--cyan)); border-radius: 99px; height: 100%; }
+    .progress-label { display: flex; justify-content: space-between; font-size: .78rem; color: var(--muted); }
+
+    /* ── Formula strip ── */
+    .formula-strip {
+      display: flex; flex-wrap: wrap; gap: .4rem; margin: .5rem 0;
+    }
+    .fml {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 5px; padding: .35rem .75rem;
+      font-family: 'Cascadia Code', monospace; font-size: .82rem; color: var(--cyan);
+    }
+
+    /* ── HR ── */
+    hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+
+    /* ── HAMBURGER & OVERLAY ── */
+    .ham-btn{
+      display:none;position:fixed;top:12px;left:12px;z-index:300;
+      background:var(--surface);border:1px solid var(--border);border-radius:8px;
+      padding:8px 12px;cursor:pointer;font-size:1.15rem;line-height:1;
+      color:var(--text);box-shadow:0 2px 8px #0006;
+    }
+    .overlay{
+      display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);
+      z-index:150;opacity:0;transition:opacity .25s;pointer-events:none;
+    }
+    .overlay.open{opacity:1;pointer-events:auto;}
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      .ham-btn { display: block; }
+      .overlay { display: block; }
+      aside {
+        position: fixed !important; top: 0; left: 0; z-index: 200;
+        transform: translateX(-280px); transition: transform .25s ease;
+        display: flex !important; flex-direction: column; min-height: 100vh;
+      }
+      aside.open { transform: translateX(0); }
+      main {
+        padding: 3.5rem 1rem 4rem !important;
+        max-width: 100% !important;
+      }
+      h1 { font-size: 1.4rem !important; }
+      .banner h1 { font-size: 1.3rem !important; }
+      .banner { padding: 1.2rem 1rem 1rem !important; }
+      .cards, .grid-2, .grid-3 { grid-template-columns: 1fr !important; }
+      .cl-grid { grid-template-columns: 1fr !important; }
+      .formula-strip { flex-direction: column; }
+      .day-marker { flex-wrap: wrap; }
+    }
+
+    /* ── CHECKLIST PANEL ── */
+    .cl-panel{background:var(--surface);border:1px solid var(--border);border-radius:10px;margin-bottom:2rem;overflow:hidden}
+    .cl-header{display:flex;justify-content:space-between;align-items:center;padding:.9rem 1.2rem;cursor:pointer;border-bottom:1px solid var(--border)}
+    .cl-header span{font-weight:700;font-size:.9rem}
+    .cl-btn{background:none;border:none;color:var(--muted);font-size:1rem;cursor:pointer;transition:transform .2s;padding:0 .3rem}
+    .cl-btn.open{transform:rotate(180deg)}
+    .cl-body{padding:1rem 1.2rem}
+    .cl-bar-wrap{background:var(--surface2);border-radius:20px;height:8px;margin:.4rem 0 .3rem;overflow:hidden}
+    .cl-bar-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,var(--blue),var(--green));width:0%;transition:width .5s ease}
+    .cl-pct{font-size:.78rem;color:var(--muted);margin-bottom:.8rem;display:block}
+    .cl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.3rem}
+    .cl-item{display:flex;align-items:center;gap:.5rem;padding:.3rem .5rem;border-radius:6px;cursor:pointer;transition:background .12s}
+    .cl-item:hover{background:var(--surface2)}
+    .cl-item input[type=checkbox]{accent-color:var(--blue);width:14px;height:14px;cursor:pointer;flex-shrink:0}
+    .cl-item label{font-size:.82rem;cursor:pointer;line-height:1.3;color:var(--muted)}
+    .cl-item.done label{text-decoration:line-through;color:var(--surface3)}
+
+    /* ── CIRCUIT SVG ── */
+    .circuit-wrap{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:1rem;margin:.9rem 0;text-align:center}
+    .circuit-wrap figcaption{font-size:.78rem;color:var(--muted);margin-top:.5rem}
+    svg.ckt{max-width:100%;height:auto}
+
+    /* ── VOLVER AL INICIO ── */
+    .back-home{display:flex;align-items:center;gap:.4rem;padding:.45rem 1.2rem;
+      font-size:.82rem;color:var(--muted);text-decoration:none;
+      border-top:1px solid var(--border);margin-top:auto;transition:.15s;
+      position:sticky;bottom:0;background:var(--surface);}
+    .back-home:hover{color:var(--blue)}
+
+    /* ── GLOBAL BAR LABEL ── */
+    .cl-global-label{font-size:.75rem;color:var(--muted);margin:.6rem 0 .2rem;display:block;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+  </style>
+</head>
+<body>
+<button class="ham-btn" id="ham-btn" onclick="toggleSidebar()" aria-label="Menú">☰</button>
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<!-- ══════════ SIDEBAR ══════════ -->
+<aside id="sidebar">
+  <div class="sidebar-logo">📘 <span>EA1</span> — Semana 1</div>
+
+  <div class="sidebar-section">Lunes–Martes</div>
+  <a href="#diodo"><span class="dot" style="background:#ff7b72"></span>Diodo semiconductor</a>
+  <a href="#curvas-bjt"><span class="dot" style="background:#ff7b72"></span>Curvas BJT</a>
+  <a href="#curvas-fet"><span class="dot" style="background:#ff7b72"></span>Curvas FET/MOSFET</a>
+
+  <div class="sidebar-section">Miércoles–Jueves</div>
+  <a href="#bjt-pol"><span class="dot" style="background:#e3b341"></span>Polarización BJT</a>
+  <a href="#rce-bjt"><span class="dot" style="background:#e3b341"></span>RCE y punto Q</a>
+  <a href="#dispersion"><span class="dot" style="background:#e3b341"></span>Dispersión h_FE</a>
+
+  <div class="sidebar-section">Viernes–Sábado</div>
+  <a href="#mosfet-zonas"><span class="dot" style="background:#3fb950"></span>Zonas de operación FET</a>
+  <a href="#mosfet-pol"><span class="dot" style="background:#3fb950"></span>Polarización FET</a>
+  <a href="#datasheet"><span class="dot" style="background:#3fb950"></span>Hojas de datos</a>
+
+  <div class="sidebar-section">Domingo — Ejercicios</div>
+  <a href="#ej-diodo"><span class="dot" style="background:#bc8cff"></span>Diodo (3 ejercicios)</a>
+  <a href="#ej-bjt"><span class="dot" style="background:#bc8cff"></span>BJT (4 ejercicios)</a>
+  <a href="#ej-fet"><span class="dot" style="background:#bc8cff"></span>FET (3 ejercicios)</a>
+
+  <div class="sidebar-section">Referencia</div>
+  <a href="#formulario"><span class="dot" style="background:#39d0d8"></span>Formulario rápido</a>
+  <a href="index.html" class="back-home">← Volver al inicio</a>
+</aside>
+
+<!-- ══════════ MAIN ══════════ -->
+<main>
+
+  <!-- Banner -->
+  <div class="banner">
+    <h1><span>Semana 1</span> — Fundamentos + Señal Fuerte</h1>
+    <p>25 mayo – 1 junio · UTN FRBA · Electrónica Aplicada I</p>
+    <div class="pills">
+      <span class="pill">📄 CAP1-EAI</span>
+      <span class="pill">📄 CAP2-EAI</span>
+      <span class="pill">📄 CAP3-EAI (3a, 3b)</span>
+      <span class="pill">📄 Virgili CAP1</span>
+      <span class="pill">📄 EA1_Formulas_MOSFET</span>
+    </div>
+  </div>
+
+  <!-- Progreso -->
+  <div class="progress-section">
+    <h3 style="color:var(--muted); font-size:.8rem; text-transform:uppercase; letter-spacing:.08em;">Progreso de la semana</h3>
+    <div style="font-size:.85rem; margin-bottom:.5rem;">Lun–Mar: Diodo + Curvas</div>
+    <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+    <div class="progress-label"><span>Diodo</span><span>BJT curvas</span><span>FET curvas</span></div>
+    <div style="font-size:.85rem; margin: .8rem 0 .3rem;">Mié–Jue: Polarización BJT</div>
+    <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+    <div style="font-size:.85rem; margin: .8rem 0 .3rem;">Vie–Sáb: Polarización FET</div>
+    <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+    <div style="font-size:.85rem; margin: .8rem 0 .3rem;">Dom: Ejercicios</div>
+    <div class="progress-bar"><div class="progress-fill" style="width:20%"></div></div>
+  </div>
+
+  <!-- ══════ CHECKLIST DE PROGRESO ══════ -->
+  <div class="cl-panel" id="cl-panel">
+    <div class="cl-header" onclick="clToggle()">
+      <span>📋 Mi progreso — Semana 1</span>
+      <button class="cl-btn" id="cl-btn">▾</button>
+    </div>
+    <div class="cl-body" id="cl-body">
+      <div class="cl-bar-wrap"><div class="cl-bar-fill" id="cl-bar"></div></div>
+      <span class="cl-pct" id="cl-pct">0 / 13 completados</span>
+      <span class="cl-global-label">🌎 Progreso general (4 semanas)</span>
+      <div class="cl-bar-wrap"><div class="cl-bar-fill" style="background:linear-gradient(90deg,#58a6ff,#3fb950,#d29922,#bc8cff)" id="cl-bar-global"></div></div>
+      <span class="cl-pct" id="cl-pct-global">calculando...</span>
+      <div class="cl-grid" id="cl-grid">
+        <div class="cl-item" id="ci-s1t1"><input type="checkbox" data-key="s1t1" onchange="clSave()"><label>Modelo diodo ideal y real</label></div>
+        <div class="cl-item" id="ci-s1t2"><input type="checkbox" data-key="s1t2" onchange="clSave()"><label>Curva IV del diodo</label></div>
+        <div class="cl-item" id="ci-s1t3"><input type="checkbox" data-key="s1t3" onchange="clSave()"><label>Rectificador media onda</label></div>
+        <div class="cl-item" id="ci-s1t4"><input type="checkbox" data-key="s1t4" onchange="clSave()"><label>Rectificador onda completa</label></div>
+        <div class="cl-item" id="ci-s1t5"><input type="checkbox" data-key="s1t5" onchange="clSave()"><label>Curvas BJT (IC vs VCE)</label></div>
+        <div class="cl-item" id="ci-s1t6"><input type="checkbox" data-key="s1t6" onchange="clSave()"><label>Curvas FET/MOSFET</label></div>
+        <div class="cl-item" id="ci-s1t7"><input type="checkbox" data-key="s1t7" onchange="clSave()"><label>Polarización BJT divisor base</label></div>
+        <div class="cl-item" id="ci-s1t8"><input type="checkbox" data-key="s1t8" onchange="clSave()"><label>Recta de carga estática (RCE)</label></div>
+        <div class="cl-item" id="ci-s1t9"><input type="checkbox" data-key="s1t9" onchange="clSave()"><label>Punto Q y excursión máxima</label></div>
+        <div class="cl-item" id="ci-s1t10"><input type="checkbox" data-key="s1t10" onchange="clSave()"><label>Dispersión h_FE y estabilidad</label></div>
+        <div class="cl-item" id="ci-s1t11"><input type="checkbox" data-key="s1t11" onchange="clSave()"><label>Polarización MOSFET canal N</label></div>
+        <div class="cl-item" id="ci-s1t12"><input type="checkbox" data-key="s1t12" onchange="clSave()"><label>Ejercicios Diodo (×3)</label></div>
+        <div class="cl-item" id="ci-s1t13"><input type="checkbox" data-key="s1t13" onchange="clSave()"><label>Ejercicios BJT + FET (×7)</label></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ LUNES–MARTES ══════════ -->
+  <div class="day-marker">
+    <span class="day-badge" style="color:var(--red)">🔴 Lunes – Martes</span>
+    <hr>
+    <span style="color:var(--muted); font-size:.8rem; white-space:nowrap">Repaso rápido · CAP1</span>
+  </div>
+
+  <!-- DIODO -->
+  <h2 id="diodo"><span class="icon">⚡</span> Diodo Semiconductor</h2>
+
+  <h3>Ley del Diodo (Shockley)</h3>
+  <div class="math">\( i_D = I_S \cdot \left(e^{v_D / n V_T} - 1\right) \)</div>
+  <div class="tbl-wrap"><table>
+    <tr><th>Símbolo</th><th>Valor típico</th><th>Descripción</th></tr>
+    <tr><td>\(V_T = kT/q\)</td><td><strong>25 mV</strong> a 25 °C</td><td>Tensión térmica</td></tr>
+    <tr><td>\(I_S\)</td><td>~1 nA (Si)</td><td>Corriente de saturación inversa</td></tr>
+    <tr><td>\(n\)</td><td>≈ 1</td><td>Coeficiente de ajuste</td></tr>
+    <tr><td>\(V_u\)</td><td><strong>0,6 – 0,7 V</strong></td><td>Tensión de umbral (Si)</td></tr>
+  </table></div>
+  <div class="callout warn"><span class="ico">⚠️</span><div>En el Si, para \(v_D < V_u\) la corriente es despreciable. Recién a partir de \(V_u\) la corriente crece rápidamente. Para todos los cálculos de polarización: <strong>\(V_D \approx 0{,}7\,\text{V}\)</strong>.</div></div>
+
+  <!-- Circuito básico diodo polarizado -->
+  <div class="circuit-wrap">
+    <figure>
+      <svg class="ckt" width="420" height="110" viewBox="0 0 420 110">
+        <style>.w{stroke:#8b949e;stroke-width:1.5;fill:none}.lbl{fill:#e6edf3;font-size:11px;font-family:monospace;font-weight:600}.mu{fill:#8b949e;font-size:10px;font-family:monospace}</style>
+        <!-- Fuente V -->
+        <line x1="40" y1="20" x2="40" y2="45" class="w"/>
+        <circle cx="40" cy="55" r="10" class="w"/>
+        <text x="37" y="51" class="lbl">+</text><text x="37" y="62" class="lbl">−</text>
+        <text x="20" y="57" class="lbl" text-anchor="middle">V</text>
+        <line x1="40" y1="65" x2="40" y2="90" class="w"/>
+        <!-- GND izquierdo -->
+        <line x1="40" y1="90" x2="380" y2="90" class="w"/>
+        <line x1="35" y1="90" x2="45" y2="90" stroke="#8b949e" stroke-width="2"/>
+        <line x1="38" y1="94" x2="42" y2="94" stroke="#8b949e" stroke-width="1.5"/>
+        <line x1="40" y1="98" x2="40" y2="98" stroke="#8b949e" stroke-width="1.5"/>
+        <!-- Top rail -->
+        <line x1="40" y1="20" x2="100" y2="20" class="w"/>
+        <!-- Resistencia R -->
+        <line x1="100" y1="20" x2="108" y2="20" class="w"/>
+        <rect x="108" y="12" width="60" height="16" rx="3" fill="#21262d" stroke="#d29922" stroke-width="1.5"/>
+        <text x="138" y="24" class="lbl" text-anchor="middle" fill="#d29922">R</text>
+        <line x1="168" y1="20" x2="220" y2="20" class="w"/>
+        <!-- Flecha ID -->
+        <text x="190" y="14" class="mu" text-anchor="middle">ID →</text>
+        <!-- Diodo símbolo -->
+        <line x1="220" y1="20" x2="240" y2="20" class="w"/>
+        <!-- triángulo diodo -->
+        <polygon points="240,10 240,30 262,20" fill="#58a6ff" fill-opacity="0.3" stroke="#58a6ff" stroke-width="1.5"/>
+        <line x1="262" y1="10" x2="262" y2="30" stroke="#58a6ff" stroke-width="2"/>
+        <line x1="262" y1="20" x2="290" y2="20" class="w"/>
+        <!-- etiqueta VD -->
+        <text x="251" y="44" class="mu" text-anchor="middle" fill="#58a6ff">VD</text>
+        <!-- Resistencia carga RL -->
+        <line x1="290" y1="20" x2="340" y2="20" class="w"/>
+        <rect x="340" y="12" width="40" height="16" rx="3" fill="#21262d" stroke="#3fb950" stroke-width="1.5"/>
+        <text x="360" y="24" class="lbl" text-anchor="middle" fill="#3fb950">RL</text>
+        <line x1="380" y1="20" x2="380" y2="90" class="w"/>
+        <!-- Label Vout -->
+        <text x="390" y="55" class="mu">Vout</text>
+      </svg>
+      <figcaption>Circuito serie: Fuente · Resistencia R · Diodo · Carga RL — análisis de punto Q</figcaption>
+    </figure>
+  </div>
+
+  <h3>Punto de Trabajo Estático Q</h3>
+  <p>KVL en la malla (circuito serie V–R–D):</p>
+  <div class="math">\( V - I_D \cdot R - V_D = 0 \qquad \Rightarrow \qquad I_D = \frac{V - V_D}{R} \)</div>
+  <p>El <strong>punto Q</strong> es la intersección entre la <em>Recta de Carga Estática (RCE)</em> y la curva del diodo.</p>
+
+  <div class="callout tip"><span class="ico">💡</span><div>
+    <strong>Recta de Carga Estática:</strong> pendiente \(-1/R\), pivotea en \(V\).
+    Dos puntos para trazarla: <span class="fml">VD = 0 → ID = V/R</span> y <span class="fml">ID = 0 → VD = V</span>.<br>
+    Una R grande → RCE muy tendida → poco rango de corriente. Una R chica → RCE casi vertical → gran variación de corriente.
+  </div></div>
+
+  <h4>Problema de Verificación vs. Problema de Proyecto</h4>
+  <div class="tbl-wrap"><table>
+    <tr><th>Tipo</th><th>Conocido</th><th>Buscar</th></tr>
+    <tr><td><span class="chip c-blue">Verificación</span></td><td>Circuito + componentes</td><td>Corrientes y tensiones en cada elemento</td></tr>
+    <tr><td><span class="chip c-purple">Proyecto</span></td><td>Circuito + especificación (ej: \(I_{DQ}\) deseada)</td><td>Valores de componentes (R, etc.)</td></tr>
+  </table></div>
+  <div class="callout info"><span class="ico">ℹ️</span><div>En el proyecto: (a) obtener \(V_D\) de la curva para la \(I_D\) pedida, (b) calcular \(R = (V - V_D)/I_D\), (c) elegir valor comercial y hacer verificación completa.</div></div>
+
+  <h3>Resistencias del Diodo</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>Parámetro</th><th>Fórmula</th><th>Descripción</th><th>Domina cuando...</th></tr>
+    <tr><td>\(R_{EST}\)</td><td>\(V_{DQ} / I_{DQ}\)</td><td>Resistencia estática en Q</td><td>Siempre (análisis CC)</td></tr>
+    <tr><td>\(r_u\)</td><td>\(V_T / I_{DQ}\)</td><td>Resist. dinámica de juntura</td><td>Bajo nivel (I pequeña)</td></tr>
+    <tr><td>\(r_b\)</td><td>fracciones de Ω</td><td>Resist. ohmica (bulk)</td><td>Alto nivel (I grande)</td></tr>
+    <tr><td>\(r_d\)</td><td>\(r_u + r_b\)</td><td>Resist. dinámica total</td><td>— modelo AC —</td></tr>
+  </table></div>
+
+  <h3>Régimen dinámico: pequeña señal superpuesta al CC</h3>
+  <p>Principio de superposición: se analiza la CC (→ Q) y luego la AC (→ reemplazar diodo por \(r_d\)).</p>
+  <div class="math">\( i_D(t) = I_{DQ} + i_d(t) \qquad \text{donde} \quad i_d = \frac{v_s}{R + r_d} \)</div>
+  <div class="callout warn"><span class="ico">⚠️</span><div>Condición de linealidad: \(v_d \ll V_T\) (la componente AC no debe superar ~5 mV pico). Si no se cumple, aparece distorsión.</div></div>
+
+  <!-- CURVAS BJT -->
+  <h2 id="curvas-bjt"><span class="icon">🟡</span> Curvas características del BJT</h2>
+
+  <h3>Ganancia estática de corriente</h3>
+  <div class="math">\( I_C = h_{FE} \cdot I_B \qquad I_E = I_C + I_B \qquad h_{FE} = \frac{I_C}{I_B} \)</div>
+  <div class="math">\( h_{FB} = \frac{I_C}{I_E} \approx 0{,}97 \qquad h_{FE} = \frac{h_{FB}}{1 - h_{FB}} \)</div>
+  <div class="callout danger"><span class="ico">🔴</span><div><strong>Gran dispersión de h<sub>FE</sub>:</strong> puede variar 1:6 entre unidades del mismo tipo. Ejemplo real: BC636 → \(40 < h_{FE} < 250\). Por esto el diseño de polarización <em>debe ser independiente de h<sub>FE</sub></em>.</div></div>
+
+  <h3>Zonas de operación</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>Zona</th><th>Juntura B-E</th><th>Juntura B-C</th><th>Uso</th></tr>
+    <tr><td><span class="chip c-green">Activa lineal ✅</span></td><td>Directa</td><td>Inversa</td><td>Amplificador</td></tr>
+    <tr><td><span class="chip c-yellow">Saturación</span></td><td>Directa</td><td>Directa</td><td>\(V_{CE} \approx 0{,}2\,\text{V}\) → switch ON</td></tr>
+    <tr><td><span class="chip c-blue">Corte</span></td><td>Inversa/nula</td><td>Inversa</td><td>\(I_C \approx 0\) → switch OFF</td></tr>
+    <tr><td><span class="chip c-red">Ruptura ❌</span></td><td>—</td><td>\(V_{CE} > BV_{CEO}\)</td><td>Destrucción</td></tr>
+  </table></div>
+
+  <h3>Curvas de salida EC — cómo leerlas</h3>
+  <p>En el gráfico \(I_C\) vs. \(V_{CE}\) con la familia de curvas \(I_B = \text{cte}\):</p>
+  <ul style="padding-left:1.5rem; margin:.4rem 0;">
+    <li>Zona izquierda (pendiente pronunciada) → <strong>saturación</strong></li>
+    <li>Zona plana (horizontal) → <strong>activa</strong>, aquí el BJT amplifica</li>
+    <li>La suave pendiente de las curvas planas en zona activa → efecto <strong>Early</strong> (\(r_o = V_A/I_{CQ}\))</li>
+    <li>Extrapolando las curvas interceptan el eje X en \(-V_A\) (tensión de Early, típico 50–120 V)</li>
+  </ul>
+  <div class="callout tip"><span class="ico">💡</span><div>Las curvas de salida permiten trazar la RCE y elegir el punto Q visualmente. El Q óptimo para máxima excursión está en el <strong>centro geométrico</strong> de la RCE.</div></div>
+
+  <!-- CURVAS FET -->
+  <h2 id="curvas-fet"><span class="icon">🟢</span> Curvas del FET / MOSFET — Primera vista</h2>
+
+  <h3>Árbol de tipos</h3>
+  <pre><code>FET
+├── JFET (de Juntura)
+│   ├── Canal N  → VP < 0,  ID > 0
+│   └── Canal P  → VP > 0,  ID < 0
+└── MOSFET (Compuerta Aislada — IG ≈ 0 siempre)
+    ├── Canal permanente (depletion / vaciamiento)
+    │   ├── Canal N  → similar a JFET canal N, VP < 0
+    │   └── Canal P
+    └── Canal inducido (enhancement / refuerzo)
+        ├── Canal N  → VT > 0, solo conduce si VGS > VT
+        └── Canal P  → VT < 0</code></pre>
+  <div class="callout warn"><span class="ico">⚠️</span><div><strong>"Saturación" en FET ≠ saturación en BJT.</strong> En FET, "saturación" = canal estrangulado en un punto = zona de amplificación lineal. En BJT, saturación = transistor saturado = switch ON. Son conceptos opuestos en aplicación práctica.</div></div>
+
+  <h3>Curva de transferencia JFET (zona de amplificación)</h3>
+  <div class="math">\( i_D = I_{DSS} \left(1 - \frac{v_{GS}}{V_P}\right)^2 \quad \text{válida para } v_{DS} > (v_{GS} - V_P) \)</div>
+  <p>Para <strong>MOSFET canal inducido</strong> (enhancement):</p>
+  <div class="math">\( i_D = K(v_{GS} - V_T)^2 \quad \text{válida para } v_{DS} > (v_{GS} - V_T) \)</div>
+
+  <hr>
+
+  <!-- ══════════ MIÉRCOLES–JUEVES ══════════ -->
+  <div class="day-marker">
+    <span class="day-badge" style="color:var(--yellow)">🟡 Miércoles – Jueves</span>
+    <hr>
+    <span style="color:var(--muted); font-size:.8rem; white-space:nowrap">Polarización BJT · CAP2a + CAP2b</span>
+  </div>
+
+  <h2 id="bjt-pol"><span class="icon">⚙️</span> Polarización del BJT</h2>
+
+  <!-- Circuito divisor de base BJT -->
+  <div class="circuit-wrap">
+    <figure>
+      <svg class="ckt" width="300" height="260" viewBox="0 0 300 260">
+        <style>.w{stroke:#8b949e;stroke-width:1.5;fill:none}.lbl{fill:#e6edf3;font-size:11px;font-family:monospace;font-weight:600}.mu{fill:#8b949e;font-size:10px;font-family:monospace}</style>
+        <!-- VCC rail -->
+        <line x1="150" y1="10" x2="150" y2="30" class="w"/>
+        <text x="150" y="8" class="lbl" text-anchor="middle" fill="#f85149">VCC</text>
+        <!-- RC -->
+        <rect x="128" y="30" width="44" height="28" rx="3" fill="#21262d" stroke="#f85149" stroke-width="1.5"/>
+        <text x="150" y="48" class="lbl" text-anchor="middle" fill="#f85149">RC</text>
+        <!-- Colector -->
+        <line x1="150" y1="58" x2="150" y2="85" class="w"/>
+        <!-- BJT NPN símbolo -->
+        <circle cx="175" cy="110" r="25" class="w" stroke="#58a6ff"/>
+        <!-- Base -->
+        <line x1="150" y1="110" x2="162" y2="110" class="w"/>
+        <line x1="162" y1="95" x2="162" y2="125" stroke="#58a6ff" stroke-width="2"/>
+        <!-- Colector line -->
+        <line x1="162" y1="98" x2="150" y2="85" class="w" stroke="#58a6ff"/>
+        <!-- Emisor line with arrow -->
+        <line x1="162" y1="122" x2="150" y2="137" class="w" stroke="#58a6ff"/>
+        <polygon points="150,137 154,128 158,133" fill="#58a6ff"/>
+        <!-- labels -->
+        <text x="200" y="90" class="mu" fill="#58a6ff">C</text>
+        <text x="200" y="115" class="mu" fill="#58a6ff">B</text>
+        <text x="200" y="140" class="mu" fill="#58a6ff">E</text>
+        <text x="190" y="113" class="lbl" fill="#58a6ff">NPN</text>
+        <!-- R1 -->
+        <line x1="80" y1="10" x2="150" y2="10" class="w"/>
+        <line x1="80" y1="10" x2="80" y2="45" class="w"/>
+        <rect x="58" y="45" width="44" height="28" rx="3" fill="#21262d" stroke="#d29922" stroke-width="1.5"/>
+        <text x="80" y="63" class="lbl" text-anchor="middle" fill="#d29922">R1</text>
+        <line x1="80" y1="73" x2="80" y2="110" class="w"/>
+        <!-- R2 -->
+        <line x1="80" y1="110" x2="150" y2="110" class="w"/>
+        <line x1="80" y1="110" x2="80" y2="145" class="w"/>
+        <rect x="58" y="145" width="44" height="28" rx="3" fill="#21262d" stroke="#d29922" stroke-width="1.5"/>
+        <text x="80" y="163" class="lbl" text-anchor="middle" fill="#d29922">R2</text>
+        <line x1="80" y1="173" x2="80" y2="210" class="w"/>
+        <!-- GND R2 -->
+        <line x1="70" y1="210" x2="90" y2="210" stroke="#8b949e" stroke-width="2"/>
+        <line x1="74" y1="214" x2="86" y2="214" stroke="#8b949e" stroke-width="1.5"/>
+        <!-- RE -->
+        <line x1="150" y1="137" x2="150" y2="155" class="w"/>
+        <rect x="128" y="155" width="44" height="28" rx="3" fill="#21262d" stroke="#3fb950" stroke-width="1.5"/>
+        <text x="150" y="173" class="lbl" text-anchor="middle" fill="#3fb950">RE</text>
+        <line x1="150" y1="183" x2="150" y2="210" class="w"/>
+        <!-- GND RE -->
+        <line x1="140" y1="210" x2="160" y2="210" stroke="#8b949e" stroke-width="2"/>
+        <line x1="144" y1="214" x2="156" y2="214" stroke="#8b949e" stroke-width="1.5"/>
+        <!-- IC label -->
+        <text x="155" y="75" class="mu" fill="#f85149">IC↑</text>
+        <!-- VCE label -->
+        <text x="240" y="115" class="mu" fill="#e6edf3">VCE</text>
+        <line x1="235" y1="85" x2="235" y2="140" stroke="#e6edf3" stroke-width="1" stroke-dasharray="3,2"/>
+        <line x1="200" y1="85" x2="235" y2="85" stroke="#e6edf3" stroke-width="1" stroke-dasharray="3,2"/>
+        <line x1="200" y1="140" x2="235" y2="140" stroke="#e6edf3" stroke-width="1" stroke-dasharray="3,2"/>
+      </svg>
+      <figcaption>Polarización BJT NPN — Divisor de base (R1, R2) con resistor de emisor RE</figcaption>
+    </figure>
+  </div>
+
+  <h3>El circuito más robusto: divisor de base con RE</h3>
+  <p>El circuito con <strong>divisor de base (R1, R2) y resistor de emisor (RE)</strong> es el estándar de la industria porque minimiza el efecto de la dispersión de h<sub>FE</sub>.</p>
+
+  <h4>Paso 1 — Thévenin del divisor</h4>
+  <div class="math">\( V_{BT} = V_{CC} \cdot \frac{R_2}{R_1 + R_2} \qquad R_{BT} = R_1 \| R_2 = \frac{R_1 R_2}{R_1+R_2} \)</div>
+
+  <h4>Paso 2 — Corriente de polarización</h4>
+  <div class="math">\( I_{CQ} = \frac{V_{BT} - V_{BEu}}{R_E + R_{BT}/h_{FE}} \)</div>
+  <div class="callout tip"><span class="ico">💡</span><div>
+    <strong>Condición de estabilización:</strong> \(R_E \gg R_{BT}/h_{FE}\)<br>
+    Cuando se cumple: \(I_{CQ} \approx \dfrac{V_{BT} - 0{,}7}{R_E}\) — <em>prácticamente independiente de h<sub>FE</sub></em>.
+  </div></div>
+
+  <h4>Paso 3 — Tensión colector-emisor</h4>
+  <div class="math">\( V_{CEQ} = V_{CC} - I_{CQ}(R_C + R_E) \)</div>
+
+  <h3 id="rce-bjt">Recta de Carga Estática (RCE)</h3>
+  <div class="math">\( I_C = \frac{V_{CC} - V_{CE}}{R_C + R_E} \)</div>
+  <div class="formula-strip">
+    <span class="fml">VCE = 0 → IC_máx = VCC / (RC+RE)</span>
+    <span class="fml">IC = 0 → VCE_máx = VCC</span>
+  </div>
+  <div class="callout tip"><span class="ico">💡</span><div>
+    <strong>Excursión máxima:</strong> el punto Q ideal está centrado en la RCE. La excursión máxima simétrica es:<br>
+    \(\hat{v}_{ce,\text{max}} = \min(V_{CEQ},\ V_{CC} - V_{CEQ}) \approx V_{CEQ} - V_{CE(sat)}\)<br>
+    Si Q está muy cerca de la saturación → recorte superior. Si está muy cerca del corte → recorte inferior.
+  </div></div>
+
+  <h3 id="dispersion">Efecto de la dispersión de h<sub>FE</sub></h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>Escenario</th><th>Efecto sobre Q</th><th>Consecuencia</th></tr>
+    <tr><td>\(h_{FE}\) mayor al típico</td><td>\(I_{CQ} \uparrow\) → Q sube en la RCE → acerca saturación</td><td>Recorte de la cresta positiva de la señal de salida</td></tr>
+    <tr><td>\(h_{FE}\) menor al típico</td><td>\(I_{CQ} \downarrow\) → Q baja → acerca corte</td><td>Reducción de ganancia / recorte de cresta negativa</td></tr>
+    <tr><td>Diseño estabilizado (\(R_E\) grande)</td><td>Q casi invariante</td><td>✅ Robusto frente a dispersión</td></tr>
+  </table></div>
+
+  <h3>Otras configuraciones de polarización BJT</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>Circuito</th><th>Característica</th><th>Uso</th></tr>
+    <tr><td>Fuente simple + RB + RC</td><td>Muy sensible a h<sub>FE</sub> → NO usar en práctica</td><td>Solo demostrativo</td></tr>
+    <tr><td>Divisor + RE (estándar)</td><td>Robusto, estable</td><td>✅ La mayoría de los diseños</td></tr>
+    <tr><td>Realimentación de colector a base</td><td>Estabilización moderada</td><td>Circuitos simples de bajo costo</td></tr>
+  </table></div>
+
+  <h3>Configuraciones de amplificador BJT — parámetros clave</h3>
+  <div class="cards">
+    <div class="card">
+      <div class="card-title" style="color:var(--red)">EC — Emisor Común</div>
+      <div class="card-row"><span class="lbl">Av</span><span class="val">Alta, negativa (180°)</span></div>
+      <div class="card-row"><span class="lbl">Ai</span><span class="val">Alta = hfe</span></div>
+      <div class="card-row"><span class="lbl">Ri</span><span class="val">Media (hie ~ kΩ)</span></div>
+      <div class="card-row"><span class="lbl">Ro</span><span class="val">Alta (ro ~ 10–100 kΩ)</span></div>
+      <div class="card-row"><span class="lbl">Uso</span><span class="val">Etapa de ganancia</span></div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--yellow)">CC — Colector Común</div>
+      <div class="card-row"><span class="lbl">Av</span><span class="val">≤ 1 (sin desfasaje)</span></div>
+      <div class="card-row"><span class="lbl">Ai</span><span class="val">Alta = (1+hfe)</span></div>
+      <div class="card-row"><span class="lbl">Ri</span><span class="val">Muy alta</span></div>
+      <div class="card-row"><span class="lbl">Ro</span><span class="val">Muy baja (hib)</span></div>
+      <div class="card-row"><span class="lbl">Uso</span><span class="val">Buffer / Seguidor de emisor</span></div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--green)">BC — Base Común</div>
+      <div class="card-row"><span class="lbl">Av</span><span class="val">Alta, positiva (0°)</span></div>
+      <div class="card-row"><span class="lbl">Ai</span><span class="val">&lt; 1 (≈ hfb ≈ 0,99)</span></div>
+      <div class="card-row"><span class="lbl">Ri</span><span class="val">Muy baja (hib ~ 34 Ω)</span></div>
+      <div class="card-row"><span class="lbl">Ro</span><span class="val">Muy alta (hob⁻¹ ~ MΩ)</span></div>
+      <div class="card-row"><span class="lbl">Uso</span><span class="val">Alta frecuencia</span></div>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- ══════════ VIERNES–SÁBADO ══════════ -->
+  <div class="day-marker">
+    <span class="day-badge" style="color:var(--green)">🟢 Viernes – Sábado</span>
+    <hr>
+    <span style="color:var(--muted); font-size:.8rem; white-space:nowrap">Polarización FET · CAP3a + CAP3b</span>
+  </div>
+
+  <h2 id="mosfet-zonas"><span class="icon">🔬</span> Zonas de operación del FET (canal N)</h2>
+
+  <div class="tbl-wrap"><table>
+    <tr><th>Zona</th><th>Condición</th><th>Ecuación \(i_D\)</th><th>Analogía BJT</th></tr>
+    <tr>
+      <td><span class="chip c-blue">Corte</span></td>
+      <td>\(v_{GS} < V_P\) (JFET) <br> \(v_{GS} < V_T\) (MOSFET ind.)</td>
+      <td>\(i_D = 0\)</td>
+      <td>Corte</td>
+    </tr>
+    <tr>
+      <td><span class="chip c-yellow">Triodo / RCV</span></td>
+      <td>\(v_{DS} < v_{GS} - V_{P/T}\)</td>
+      <td>\(i_D = K[2(v_{GS}-V_P)v_{DS} - v_{DS}^2]\)</td>
+      <td>Saturación BJT (switch ON)</td>
+    </tr>
+    <tr>
+      <td><span class="chip c-green">Saturación ✅ (amplif.)</span></td>
+      <td>\(v_{DS} > v_{GS} - V_{P/T}\)</td>
+      <td>\(i_D = K(v_{GS}-V_{P/T})^2\)</td>
+      <td>Zona activa BJT</td>
+    </tr>
+  </table></div>
+
+  <div class="callout warn"><span class="ico">⚠️</span><div>
+    <strong>La condición de saturación FET es:</strong>
+    <div class="math" style="margin:.4rem 0">\( V_{DSQ} > V_{GSQ} - V_{P/T} \)</div>
+    <strong>Siempre verificarla al final del cálculo de polarización.</strong> Si no se cumple, el transistor está en zona triodo y no amplifica linealmente.
+  </div></div>
+
+  <h3>Transconductancia \(g_m\) del FET</h3>
+  <div class="math">\( g_m = \left.\frac{d\,i_D}{d\,v_{GS}}\right|_Q \)</div>
+  <div class="tbl-wrap"><table>
+    <tr><th>Tipo</th><th>Fórmula de gm</th></tr>
+    <tr><td>JFET / MOSFET depletion</td><td>\(g_m = \dfrac{2I_{DSS}}{|V_P|}\left(1 - \dfrac{V_{GSQ}}{V_P}\right) = \dfrac{2}{|V_P|}\sqrt{I_{DSS}\cdot I_{DQ}}\)</td></tr>
+    <tr><td>MOSFET enhancement (canal inducido)</td><td>\(g_m = 2K(V_{GSQ}-V_T) = \dfrac{2I_{DQ}}{V_{GSQ}-V_T} = 2\sqrt{K\cdot I_{DQ}}\)</td></tr>
+  </table></div>
+  <div class="callout info"><span class="ico">ℹ️</span><div>
+    Comparación típica a \(I_D = 10\,\text{mA}\):<br>
+    • BJT: \(g_m = 40 \times 10\,\text{mA} = 400\,\text{mA/V}\)<br>
+    • JFET (\(I_{DSS}=10\,\text{mA}, V_P=-3\,\text{V}\)): \(g_m = 6{,}67\,\text{mA/V}\)<br>
+    → El FET tiene ~60× menos transconductancia → menor ganancia a igual corriente.
+  </div></div>
+
+  <h2 id="mosfet-pol"><span class="icon">⚙️</span> Polarización de FETs</h2>
+
+  <h3>1) Autopolarización — JFET / MOSFET depletion</h3>
+  <p>Sin fuente de compuerta: \(V_G = 0\) (a través de \(R_G\)), entonces:</p>
+  <div class="math">\( V_{GSQ} = -I_{DQ} \cdot R_S \)</div>
+  <p>Sistema de dos ecuaciones a resolver de forma <strong>gráfica o iterativa</strong>:</p>
+  <div class="formula-strip">
+    <span class="fml">① VGSQ = −IDQ · RS  (recta)</span>
+    <span class="fml">② IDQ = IDSS(1 − VGSQ/VP)²  (parábola)</span>
+  </div>
+  <div class="callout tip"><span class="ico">💡</span><div>
+    <strong>Resolución gráfica:</strong> dibujá la curva de transferencia (parábola) y sobre ella la recta de carga de compuerta (①). La intersección es el punto Q. <br>
+    <strong>Resolución iterativa:</strong> suponé un \(V_{GSQ}\) → calculá \(I_{DQ}\) → calculá \(V_{GSQ} = -I_{DQ} R_S\) → repetir hasta converger.
+  </div></div>
+
+  <h3>2) Divisor de tensión — MOSFET enhancement</h3>
+  <p>El canal inducido necesita \(V_{GSQ} > V_T > 0\), así que se polariza la compuerta con divisor:</p>
+  <div class="math">\( V_{GSQ} = V_{DD} \cdot \frac{R_2}{R_1+R_2} \)</div>
+  <div class="math">\( I_{DQ} = K(V_{GSQ} - V_T)^2 \)</div>
+  <div class="math">\( V_{DSQ} = V_{DD} - I_{DQ}(R_D + R_S) \)</div>
+  <div class="callout tip"><span class="ico">✅</span><div>Verificación obligatoria: \(V_{DSQ} > V_{GSQ} - V_T\) (saturación). Si no, el MOSFET no amplifica.</div></div>
+
+  <h3 id="datasheet">Extraer K desde la hoja de datos</h3>
+  <div class="math">\( K = \frac{I_{DS(ON)}}{(V_{GS(ON)} - V_T)^2} \)</div>
+  <p>Los fabricantes dan en la datasheet: \(V_T\) (o \(V_{GS(th)}\)), un punto de operación \((V_{GS(ON)}, I_{DS(ON)})\), y a veces \(I_{DSS}\) y \(V_P\) para los JFET.</p>
+
+  <h3>Configuraciones FET</h3>
+  <div class="cards">
+    <div class="card">
+      <div class="card-title" style="color:var(--red)">FC — Fuente Común</div>
+      <div class="card-row"><span class="lbl">Equiv.</span><span class="val">EC bipolar</span></div>
+      <div class="card-row"><span class="lbl">Av</span><span class="val">−gm·(RD‖ro)</span></div>
+      <div class="card-row"><span class="lbl">Ri</span><span class="val">RG (muy alta)</span></div>
+      <div class="card-row"><span class="lbl">Ro</span><span class="val">RD‖ro</span></div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--yellow)">DC — Drenaje Común</div>
+      <div class="card-row"><span class="lbl">Equiv.</span><span class="val">CC bipolar</span></div>
+      <div class="card-row"><span class="lbl">Av</span><span class="val">≈ 1 (seguidor)</span></div>
+      <div class="card-row"><span class="lbl">Ri</span><span class="val">RG (muy alta)</span></div>
+      <div class="card-row"><span class="lbl">Ro</span><span class="val">≈ 1/gm (baja)</span></div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--green)">GC — Compuerta Común</div>
+      <div class="card-row"><span class="lbl">Equiv.</span><span class="val">BC bipolar</span></div>
+      <div class="card-row"><span class="lbl">Av</span><span class="val">Alta, positiva</span></div>
+      <div class="card-row"><span class="lbl">Ri</span><span class="val">≈ 1/gm (baja)</span></div>
+      <div class="card-row"><span class="lbl">Ro</span><span class="val">Alta</span></div>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- ══════════ DOMINGO — EJERCICIOS ══════════ -->
+  <div class="day-marker">
+    <span class="day-badge" style="color:var(--purple)">🟣 Domingo</span>
+    <hr>
+    <span style="color:var(--muted); font-size:.8rem; white-space:nowrap">Ejercicios de señal fuerte</span>
+  </div>
+
+  <!-- EJERCICIOS DIODO -->
+  <h2 id="ej-diodo"><span class="icon">⚡</span> Ejercicios — Diodo</h2>
+
+  <div class="exercise">
+    <div class="ex-header">
+      <div class="ex-num">1</div>
+      <div class="ex-title">Verificación de punto Q y resistencias</div>
+      <span class="ex-diff diff-easy">Fácil</span>
+    </div>
+    <div class="ex-body">
+      <p>En el circuito serie V–R–Diodo(Si), con \(V = 12\,\text{V}\) y \(R = 2{,}2\,\text{k}\Omega\):</p>
+      <ol style="padding-left:1.4rem; margin:.4rem 0;">
+        <li>Calcular \(I_{DQ}\) y \(V_{DQ}\) (usar \(V_u = 0{,}6\,\text{V}\)).</li>
+        <li>Calcular la resistencia estática \(R_{EST}\).</li>
+        <li>Calcular la resistencia dinámica de juntura \(r_u\).</li>
+        <li>Ahora agregar una señal senoidal \(v_s(t) = 100\,\text{mV}\cdot\text{sen}(\omega t)\) en serie. Calcular la amplitud de la corriente dinámica \(i_{d,\text{max}}\) (despreciar \(r_b\)).</li>
+        <li>Escribir la expresión completa de \(i_D(t)\).</li>
+      </ol>
+      <details>
+        <summary>Ver solución</summary>
+        <div class="solution">
+          <p><strong>a)</strong> \(I_{DQ} = (12 - 0{,}6)/2200 = 5{,}18\,\text{mA}\); \(V_{DQ} = 0{,}6\,\text{V}\)</p>
+          <p><strong>b)</strong> \(R_{EST} = 0{,}6/5{,}18\times10^{-3} = 115{,}8\,\Omega\)</p>
+          <p><strong>c)</strong> \(r_u = V_T/I_{DQ} = 25\,\text{mV}/5{,}18\,\text{mA} = 4{,}83\,\Omega\)</p>
+          <p><strong>d)</strong> \(r_d \approx r_u = 4{,}83\,\Omega\) (se desprecia \(r_b\))<br>
+          \(i_{d,\text{max}} = 100\,\text{mV}/(2200 + 4{,}83) = 45{,}4\,\mu\text{A}\)</p>
+          <p><strong>e)</strong> \(i_D(t) = 5{,}18\,\text{mA} + 45{,}4\,\mu\text{A}\cdot\text{sen}(\omega t)\)</p>
+          <div class="callout tip" style="margin-top:.6rem"><span class="ico">✅</span><div>Verificar linealidad: \(v_{d,\text{max}} = i_{d,\text{max}} \cdot r_u = 45{,}4\,\mu\text{A}\times4{,}83\,\Omega = 219\,\mu\text{V} \ll 25\,\text{mV}\). ✅ Condición cumplida.</div></div>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <div class="exercise">
+    <div class="ex-header">
+      <div class="ex-num">2</div>
+      <div class="ex-title">Problema de proyecto — diseñar R para un IDQ dado</div>
+      <span class="ex-diff diff-medium">Medio</span>
+    </div>
+    <div class="ex-body">
+      <p>Se quiere que un diodo de silicio opere a \(I_{DQ} = 300\,\text{mA}\) con \(V = 12\,\text{V}\). La curva del diodo indica que a 300 mA la tensión de juntura es \(V_D = 0{,}9\,\text{V}\).</p>
+      <ol style="padding-left:1.4rem; margin:.4rem 0;">
+        <li>Calcular \(R\) exacta.</li>
+        <li>Elegir el valor comercial más próximo de la serie E12 (10% de tolerancia): 10, 12, 15, 18, 22, 27, 33, 39, 47, 56, 68, 82 Ω.</li>
+        <li>Con el valor comercial elegido, hacer la verificación: calcular \(I_{DQ}\) y \(V_{DQ}\) reales.</li>
+        <li>Calcular \(r_u\) y \(r_d\) (suponer \(r_b = 0{,}3\,\Omega\)).</li>
+      </ol>
+      <details>
+        <summary>Ver solución</summary>
+        <div class="solution">
+          <p><strong>a)</strong> \(R = (12 - 0{,}9)/0{,}3 = 37\,\Omega\)</p>
+          <p><strong>b)</strong> Valor comercial E12 más próximo: <strong>39 Ω</strong> (por exceso, para no superar la corriente).</p>
+          <p><strong>c) Verificación:</strong> \(I_{DQ} = (12 - 0{,}9)/39 = 284{,}6\,\text{mA}\) ≈ 285 mA. \(V_{DQ} \approx 0{,}9\,\text{V}\) (de la curva a ~285 mA, prácticamente igual).</p>
+          <p><strong>d)</strong> \(r_u = 25\,\text{mV}/285\,\text{mA} = 0{,}088\,\Omega\) &nbsp;→&nbsp; \(r_d = 0{,}088 + 0{,}3 = 0{,}388\,\Omega\)</p>
+          <div class="callout info" style="margin-top:.6rem"><span class="ico">ℹ️</span><div>A alta corriente, la resistencia dinámica está dominada por \(r_b\) (ohmica). El valor de \(r_u\) es casi despreciable frente a \(r_b\).</div></div>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <div class="exercise">
+    <div class="ex-header">
+      <div class="ex-num">3</div>
+      <div class="ex-title">Recta de Carga — análisis gráfico</div>
+      <span class="ex-diff diff-easy">Fácil</span>
+    </div>
+    <div class="ex-body">
+      <p>Para el circuito V–R–Diodo con \(V = 9\,\text{V}\), trazar la RCE y estimar el punto Q para los siguientes valores de R:</p>
+      <ol style="padding-left:1.4rem; margin:.4rem 0;">
+        <li>\(R = 1\,\text{k}\Omega\)</li>
+        <li>\(R = 100\,\Omega\)</li>
+        <li>\(R = 10\,\text{k}\Omega\)</li>
+      </ol>
+      <p>Para cada caso: (a) calcular los dos puntos extremos de la RCE, (b) estimar \(I_{DQ}\) usando \(V_D = 0{,}7\,\text{V}\).</p>
+      <details>
+        <summary>Ver solución</summary>
+        <div class="solution">
+          <div class="tbl-wrap"><table>
+            <tr><th>R</th><th>Punto (ID=0, VD=V)</th><th>Punto (VD=0, ID=V/R)</th><th>IDQ estimada</th><th>Pendiente</th></tr>
+            <tr><td>1 kΩ</td><td>(0 mA, 9 V)</td><td>(9 mA, 0 V)</td><td>(9−0,7)/1000 = 8,3 mA</td><td>−1 mA/V</td></tr>
+            <tr><td>100 Ω</td><td>(0 mA, 9 V)</td><td>(90 mA, 0 V)</td><td>(9−0,7)/100 = 83 mA</td><td>−10 mA/V</td></tr>
+            <tr><td>10 kΩ</td><td>(0 mA, 9 V)</td><td>(0,9 mA, 0 V)</td><td>(9−0,7)/10000 = 0,83 mA</td><td>−0,1 mA/V</td></tr>
+          </table></div>
+          <p>Nota: a menor R, la RCE es más vertical → mayor sensibilidad al valor exacto de VD. A mayor R, la RCE es casi horizontal → el punto Q depende más de V que de VD.</p>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <!-- EJERCICIOS BJT -->
+  <h2 id="ej-bjt"><span class="icon">🟡</span> Ejercicios — Polarización BJT</h2>
+
+  <div class="exercise">
+    <div class="ex-header">
+      <div class="ex-num">4</div>
+      <div class="ex-title">Verificación completa de un amplificador EC con divisor</div>
+      <span class="ex-diff diff-medium">Medio</span>
+    </div>
+    <div class="ex-body">
+      <p>Circuito EC-NPN con \(V_{CC} = 12\,\text{V}\), \(R_1 = 100\,\text{k}\Omega\), \(R_2 = 47\,\text{k}\Omega\), \(R_C = 4{,}7\,\text{k}\Omega\), \(R_E = 3{,}3\,\text{k}\Omega\), \(h_{FE} = 100\).</p>
+      <ol style="padding-left:1.4rem; margin:.4rem 0;">
+        <li>Calcular \(V_{BT}\) y \(R_{BT}\).</li>
+        <li>Verificar condición de estabilización.</li>
+        <li>Calcular \(I_{CQ}\) y \(V_{CEQ}\).</li>
+        <li>Trazar la RCE (dos puntos extremos).</li>
+        <li>¿Está el Q bien centrado? ¿Cuál es la excursión máxima simétrica de \(v_{CE}\)?</li>
+      </ol>
+      <details>
+        <summary>Ver solución</summary>
+        <div class="solution">
+          <p><strong>a)</strong> \(V_{BT} = 12 \times 47/(100+47) = 3{,}84\,\text{V}\)<br>
+          \(R_{BT} = 100\text{k} \| 47\text{k} = 31{,}97\,\text{k}\Omega\)</p>
+          <p><strong>b)</strong> \(R_{BT}/h_{FE} = 31{,}97\,\text{k}/100 = 319{,}7\,\Omega\). ¿\(R_E \gg R_{BT}/h_{FE}\)? → \(3300 \gg 320\) ✅ (10:1, aceptable)</p>
+          <p><strong>c)</strong> \(I_{CQ} = (3{,}84 - 0{,}7)/(3300 + 320) = 3{,}14/3620 = 0{,}867\,\text{mA}\)<br>
+          \(V_{CEQ} = 12 - 0{,}867\times(4700+3300) = 12 - 6{,}94 = 5{,}06\,\text{V}\)</p>
+          <p><strong>d) RCE:</strong><br>
+          \(V_{CE}=0\): \(I_C = 12/8000 = 1{,}5\,\text{mA}\)<br>
+          \(I_C=0\): \(V_{CE} = 12\,\text{V}\)</p>
+          <p><strong>e)</strong> Q = (5,06 V; 0,867 mA). Punto medio de la RCE ≈ (6 V; 0,75 mA) → Q ligeramente corrido hacia baja corriente. Excursión hacia saturación: \(\Delta V_{CE}^- = 5{,}06 - 0{,}2 = 4{,}86\,\text{V}\). Excursión hacia corte: \(\Delta V_{CE}^+ = 12 - 5{,}06 = 6{,}94\,\text{V}\). Excursión <strong>máxima simétrica</strong> = 2 × min(4,86; 6,94) = <strong>9,72 V pico a pico</strong>.</p>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <div class="exercise">
+    <div class="ex-header">
+      <div class="ex-num">5</div>
+      <div class="ex-title">Efecto de la dispersión de h<sub>FE</sub> en el punto Q</div>
+      <span class="ex-diff diff-medium">Medio</span>
+    </div>
+    <div class="ex-body">
+      <p>Usar el mismo circuito del ejercicio 4. Calcular \(I_{CQ}\) y \(V_{CEQ}\) para los dos extremos de dispersión del BC636: \(h_{FE,min} = 40\) y \(h_{FE,max} = 250\).</p>
+      <ol style="padding-left:1.4rem; margin:.4rem 0;">
+        <li>Calcular Q para \(h_{FE} = 40\).</li>
+        <li>Calcular Q para \(h_{FE} = 250\).</li>
+        <li>¿En alguno de los casos el transistor entra en saturación o corte?</li>
+        <li>Comparar los tres valores de \(I_{CQ}\) y concluir sobre la estabilidad del diseño.</li>
+      </ol>
+      <details>
+        <summary>Ver solución</summary>
+        <div class="solution">
+          <p><strong>a) hFE = 40:</strong><br>
+          \(I_{CQ} = 3{,}14/(3300 + 31970/40) = 3{,}14/(3300 + 799) = 3{,}14/4099 = 0{,}766\,\text{mA}\)<br>
+          \(V_{CEQ} = 12 - 0{,}766 \times 8000 = 12 - 6{,}13 = 5{,}87\,\text{V}\)</p>
+          <p><strong>b) hFE = 250:</strong><br>
+          \(I_{CQ} = 3{,}14/(3300 + 31970/250) = 3{,}14/(3300 + 128) = 3{,}14/3428 = 0{,}916\,\text{mA}\)<br>
+          \(V_{CEQ} = 12 - 0{,}916 \times 8000 = 12 - 7{,}33 = 4{,}67\,\text{V}\)</p>
+          <p><strong>c)</strong> \(V_{CEQ}\) varía entre 4,67 V y 5,87 V. Todos > 0,2 V (saturación) y < 12 V (corte). ✅ Sin problema.</p>
+          <div class="tbl-wrap"><table>
+            <tr><th>h<sub>FE</sub></th><th>I<sub>CQ</sub></th><th>V<sub>CEQ</sub></th></tr>
+            <tr><td>40</td><td>0,766 mA</td><td>5,87 V</td></tr>
+            <tr><td>100 (típico)</td><td>0,867 mA</td><td>5,06 V</td></tr>
+            <tr><td>250</td><td>0,916 mA</td><td>4,67 V</td></tr>
+          </table></div>
+          <p><strong>d)</strong> La variación de \(I_{CQ}\) es de 0,766 a 0,916 mA (rango de 20%), mientras que \(h_{FE}\) varía en un factor 6×. ✅ Excelente estabilización gracias a \(R_E\).</p>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <div class="exercise">
+    <div class="ex-header">
+      <div class="ex-num">6</div>
+      <div class="ex-title">Proyecto BJT — diseñar Q centrado en la RCE</div>
+      <span class="ex-diff diff-hard">Difícil</span>
+    </div>
+    <div class="ex-body">
+      <p>Diseñar la polarización de un BJT NPN de silicio con \(V_{CC} = 15\,\text{V}\), \(R_C = 5{,}6\,\text{k}\Omega\), de modo que el punto Q quede centrado en la RCE. Restricciones: usar divisor de base, \(R_E \approx 0{,}1 \cdot R_C\), y asumir \(h_{FE} = 120\).</p>
+      <ol style="padding-left:1.4rem; margin:.4rem 0;">
+        <li>Determinar \(R_E\) (redondear al E12).</li>
+        <li>Determinar \(I_{CQ}\) y \(V_{CEQ}\) del punto centrado.</li>
+        <li>Calcular \(V_{BT}\) necesaria y elegir \(R_1\), \(R_2\) tales que \(R_{BT} < R_E \cdot h_{FE}/10\).</li>
+        <li>Verificar el punto Q con los valores elegidos.</li>
+      </ol>
+      <details>
+        <summary>Ver solución</summary>
+        <div class="solution">
+          <p><strong>a)</strong> \(R_E = 0{,}1 \times 5600 = 560\,\Omega\) → valor comercial E12: <strong>560 Ω</strong> ✅</p>
+          <p><strong>b) RCE:</strong> \(R_{total} = R_C + R_E = 6160\,\Omega\)<br>
+          \(I_{C,max} = 15/6160 = 2{,}435\,\text{mA}\)<br>
+          Para Q centrado: \(I_{CQ} = I_{C,max}/2 = 1{,}22\,\text{mA}\); \(V_{CEQ} = V_{CC}/2 = 7{,}5\,\text{V}\)</p>
+          <p><strong>c)</strong> \(V_{BT} = V_{BEu} + I_{CQ} \cdot R_E = 0{,}7 + 1{,}22\times10^{-3}\times560 = 0{,}7 + 0{,}683 = 1{,}383\,\text{V}\)<br>
+          Máximo \(R_{BT} = R_E \times h_{FE}/10 = 560 \times 120/10 = 6720\,\Omega\)<br>
+          Elegir \(R_2\) tal que \(V_{BT} = V_{CC} \cdot R_2/(R_1+R_2) = 1{,}383\,\text{V}\) y \(R_{BT} \leq 6720\,\Omega\).<br>
+          Prueba: \(R_2 = 6{,}8\,\text{k}\Omega\), \(R_1 = V_{CC}/V_{BT} \times R_2 - R_2 = (15/1{,}383 - 1) \times 6800 = 68{,}3\,\text{k}\Omega\) → usar <strong>68 kΩ</strong>.<br>
+          \(R_{BT} = 68\text{k}\|6{,}8\text{k} = 6{,}18\,\text{k}\Omega \leq 6{,}72\,\text{k}\Omega\) ✅</p>
+          <p><strong>d) Verificación:</strong><br>
+          \(V_{BT} = 15 \times 6800/(68000+6800) = 1{,}364\,\text{V}\)<br>
+          \(I_{CQ} = (1{,}364-0{,}7)/(560 + 6180/120) = 0{,}664/611{,}5 = 1{,}086\,\text{mA}\)<br>
+          \(V_{CEQ} = 15 - 1{,}086\times6160 = 15 - 6{,}69 = 8{,}31\,\text{V}\) — ligeramente sobre el centro, aceptable.</p>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <div class="exercise">
+    <div class="ex-header">
+      <div class="ex-num">7</div>
+      <div class="ex-title">Identificar zona de operación — casos múltiples</div>
+      <span class="ex-diff diff-easy">Fácil</span>
+    </div>
+    <div class="ex-body">
+      <p>Para un BJT NPN de silicio, determinar en qué zona opera en cada caso:</p>
+      <div class="tbl-wrap"><table>
+        <tr><th>Caso</th><th>V<sub>BE</sub></th><th>V<sub>CE</sub></th><th>I<sub>B</sub></th><th>Zona</th></tr>
+        <tr><td>A</td><td>0,65 V</td><td>5 V</td><td>10 μA</td><td>?</td></tr>
+        <tr><td>B</td><td>0,7 V</td><td>0,15 V</td><td>50 μA</td><td>?</td></tr>
+        <tr><td>C</td><td>0,1 V</td><td>8 V</td><td>≈ 0</td><td>?</td></tr>
+        <tr><td>D</td><td>0,7 V</td><td>3 V</td><td>30 μA</td><td>?</td></tr>
+      </table></div>
+      <details>
+        <summary>Ver solución</summary>
+        <div class="solution">
+          <div class="tbl-wrap"><table>
+            <tr><th>Caso</th><th>Zona</th><th>Razonamiento</th></tr>
+            <tr><td>A</td><td><span class="chip c-green">Activa ✅</span></td><td>V<sub>BE</sub> = 0,65 V ≈ V<sub>u</sub> (directa), V<sub>CE</sub> = 5 V > 0,2 V (B-C inversa)</td></tr>
+            <tr><td>B</td><td><span class="chip c-yellow">Saturación</span></td><td>V<sub>BE</sub> directa, V<sub>CE</sub> = 0,15 V < 0,2 V → ambas junturas directas</td></tr>
+            <tr><td>C</td><td><span class="chip c-blue">Corte</span></td><td>V<sub>BE</sub> = 0,1 V < V<sub>u</sub> → juntura B-E no conduce, I<sub>B</sub> ≈ 0</td></tr>
+            <tr><td>D</td><td><span class="chip c-green">Activa ✅</span></td><td>V<sub>BE</sub> directa, V<sub>CE</sub> = 3 V > 0,2 V → zona lineal</td></tr>
+          </table></div>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <!-- EJERCICIOS FET -->
+  <h2 id="ej-fet"><span class="icon">🟢</span> Ejercicios — Polarización FET</h2>
+
+  <div class="exercise">
+    <div class="ex-header">
+      <div class="ex-num">8</div>
+      <div class="ex-title">JFET Canal N — Autopolarización gráfica e iterativa</div>
+      <span class="ex-diff diff-medium">Medio</span>
+    </div>
+    <div class="ex-body">
+      <p>JFET canal N con \(I_{DSS} = 8\,\text{mA}\), \(V_P = -4\,\text{V}\). Circuito con \(V_{DD} = 20\,\text{V}\), \(R_D = 2{,}2\,\text{k}\Omega\), \(R_S = 1{,}2\,\text{k}\Omega\), \(R_G = 1\,\text{M}\Omega\).</p>
+      <ol style="padding-left:1.4rem; margin:.4rem 0;">
+        <li>Plantear el sistema de ecuaciones para la autopolarización.</li>
+        <li>Resolver <strong>iterativamente</strong> para encontrar \(I_{DQ}\) y \(V_{GSQ}\).</li>
+        <li>Calcular \(V_{DSQ}\).</li>
+        <li>Verificar que el FET está en zona de saturación (amplificación).</li>
+        <li>Calcular \(g_m\) en el punto Q.</li>
+      </ol>
+      <details>
+        <summary>Ver solución</summary>
+        <div class="solution">
+          <p><strong>a)</strong><br>
+          ① \(V_{GSQ} = -I_{DQ} \cdot R_S = -1200 \cdot I_{DQ}\)<br>
+          ② \(I_{DQ} = 8\,\text{mA} \cdot (1 - V_{GSQ}/(-4))^2 = 8\,\text{mA}\,(1 + V_{GSQ}/4)^2\)</p>
+          <p><strong>b) Iteración:</strong><br>
+          Prueba \(V_{GS} = -1\,\text{V}\): \(I_D = 8(1-1/4)^2 = 8\times0{,}5625 = 4{,}5\,\text{mA}\) → \(V_{GS} = -4{,}5\times1{,}2 = -5{,}4\,\text{V}\) (no converge)<br>
+          Prueba \(V_{GS} = -2\,\text{V}\): \(I_D = 8(1-2/4)^2 = 8\times0{,}25 = 2\,\text{mA}\) → \(V_{GS} = -2\times1{,}2 = -2{,}4\,\text{V}\) (converge hacia −2 V)<br>
+          Prueba \(V_{GS} = -2{,}4\,\text{V}\): \(I_D = 8(1-2{,}4/4)^2 = 8\times0{,}16 = 1{,}28\,\text{mA}\) → \(V_{GS} = -1{,}28\times1{,}2 = -1{,}54\,\text{V}\)<br>
+          Prueba \(V_{GS} = -1{,}8\,\text{V}\): \(I_D = 8(1-1{,}8/4)^2 = 8\times0{,}3025 = 2{,}42\,\text{mA}\) → \(V_{GS} = -2{,}42\times1{,}2 = -2{,}9\,\text{V}\)<br>
+          Prueba \(V_{GS} = -2{,}2\,\text{V}\): \(I_D = 8(1-2{,}2/4)^2 = 8\times0{,}2025 = 1{,}62\,\text{mA}\) → \(V_{GS} = -1{,}62\times1{,}2 = -1{,}94\,\text{V}\)<br>
+          Convergiendo: <strong>\(V_{GSQ} \approx -2{,}0\,\text{V}\)</strong>, <strong>\(I_{DQ} \approx 2\,\text{mA}\)</strong></p>
+          <p><strong>c)</strong> \(V_{DSQ} = V_{DD} - I_{DQ}(R_D+R_S) = 20 - 2\times10^{-3}\times(2200+1200) = 20 - 6{,}8 = 13{,}2\,\text{V}\)</p>
+          <p><strong>d) Verificación:</strong> \(V_{GSQ} - V_P = -2 - (-4) = 2\,\text{V}\). ¿\(V_{DSQ} > 2\,\text{V}\)? → 13,2 V > 2 V ✅ Saturación OK.</p>
+          <p><strong>e)</strong> \(g_m = \dfrac{2}{|V_P|}\sqrt{I_{DSS}\cdot I_{DQ}} = \dfrac{2}{4}\sqrt{8\times10^{-3}\times2\times10^{-3}} = 0{,}5\times4\times10^{-3} = 2\,\text{mA/V}\)</p>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <div class="exercise">
+    <div class="ex-header">
+      <div class="ex-num">9</div>
+      <div class="ex-title">MOSFET Enhancement (canal inducido N) — Polarización con divisor</div>
+      <span class="ex-diff diff-medium">Medio</span>
+    </div>
+    <div class="ex-body">
+      <p>MOSFET canal inducido N con \(V_T = 2\,\text{V}\) y datos de datasheet: \(I_{DS(ON)} = 4\,\text{mA}\) para \(V_{GS(ON)} = 4\,\text{V}\). Circuito: \(V_{DD} = 15\,\text{V}\), \(R_D = 3{,}3\,\text{k}\Omega\), \(R_S = 0\) (fuente a masa), \(R_1 = 220\,\text{k}\Omega\), \(R_2 = 100\,\text{k}\Omega\).</p>
+      <ol style="padding-left:1.4rem; margin:.4rem 0;">
+        <li>Calcular K del MOSFET.</li>
+        <li>Calcular \(V_{GSQ}\).</li>
+        <li>Calcular \(I_{DQ}\) y \(V_{DSQ}\).</li>
+        <li>Verificar saturación.</li>
+        <li>¿Qué pasa si \(V_T\) varía en ±20% por dispersión de fabricación?</li>
+      </ol>
+      <details>
+        <summary>Ver solución</summary>
+        <div class="solution">
+          <p><strong>a)</strong> \(K = I_{DS(ON)}/(V_{GS(ON)}-V_T)^2 = 4\,\text{mA}/(4-2)^2 = 4/4 = 1\,\text{mA/V}^2\)</p>
+          <p><strong>b)</strong> \(V_{GSQ} = V_{DD}\cdot R_2/(R_1+R_2) = 15\times100/(220+100) = 4{,}69\,\text{V}\)</p>
+          <p><strong>c)</strong> \(I_{DQ} = K(V_{GSQ}-V_T)^2 = 1\times10^{-3}\times(4{,}69-2)^2 = 1\times10^{-3}\times7{,}22 = 7{,}22\,\text{mA}\)<br>
+          \(V_{DSQ} = 15 - 7{,}22\times10^{-3}\times3300 = 15 - 23{,}8 = -8{,}8\,\text{V}\) ← ¡PROBLEMA!</p>
+          <div class="callout danger" style="margin:.4rem 0"><span class="ico">🔴</span><div>V<sub>DSQ</sub> negativo significa que el MOSFET está en zona triodo (no amplifica). Hay que aumentar R<sub>D</sub> o disminuir R<sub>2</sub> para reducir V<sub>GSQ</sub>.</div></div>
+          <p>Corregido: usar \(R_2 = 56\,\text{k}\Omega\) → \(V_{GSQ} = 15\times56/(220+56) = 3{,}04\,\text{V}\)<br>
+          \(I_{DQ} = 1\times10^{-3}(3{,}04-2)^2 = 1{,}08\,\text{mA}\)<br>
+          \(V_{DSQ} = 15 - 1{,}08\times3300 = 11{,}44\,\text{V}\) ✅</p>
+          <p><strong>d) Verificación:</strong> \(V_{DSQ} = 11{,}44\,\text{V} > V_{GSQ}-V_T = 3{,}04-2 = 1{,}04\,\text{V}\) ✅</p>
+          <p><strong>e)</strong> Si \(V_T\) sube 20% → \(V_T = 2{,}4\,\text{V}\) → \(I_{DQ} = (3{,}04-2{,}4)^2 = 0{,}41\,\text{mA}\) (baja mucho). Si baja → \(V_T=1{,}6\,\text{V}\) → \(I_{DQ}=(3{,}04-1{,}6)^2=2{,}07\,\text{mA}\). La dispersión de \(V_T\) afecta fuertemente al punto Q → verificar siempre con valores extremos.</p>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <div class="exercise">
+    <div class="ex-header">
+      <div class="ex-num">10</div>
+      <div class="ex-title">Comparación BJT vs FET — mismo punto de corriente</div>
+      <span class="ex-diff diff-easy">Fácil</span>
+    </div>
+    <div class="ex-body">
+      <p>A \(I_Q = 2\,\text{mA}\), calcular \(g_m\) para:</p>
+      <ol style="padding-left:1.4rem; margin:.4rem 0;">
+        <li>BJT NPN a 25 °C.</li>
+        <li>JFET canal N con \(I_{DSS} = 10\,\text{mA}\), \(V_P = -4\,\text{V}\) (polarizado al punto Q con autopolarización).</li>
+        <li>MOSFET enhancement con \(K = 2\,\text{mA/V}^2\), \(V_T = 1{,}5\,\text{V}\).</li>
+      </ol>
+      <p>¿Cuál da mayor ganancia de tensión con la misma carga \(R_D = R_C = 4{,}7\,\text{k}\Omega\)?</p>
+      <details>
+        <summary>Ver solución</summary>
+        <div class="solution">
+          <p><strong>a) BJT:</strong> \(g_m = 40 \times I_{CQ} = 40 \times 2\times10^{-3} = 80\,\text{mA/V}\)</p>
+          <p><strong>b) JFET:</strong> \(g_m = (2/|V_P|)\sqrt{I_{DSS}\cdot I_{DQ}} = (2/4)\sqrt{10\times10^{-3}\times2\times10^{-3}} = 0{,}5\times\sqrt{2\times10^{-5}} = 0{,}5\times4{,}47\times10^{-3} = 2{,}24\,\text{mA/V}\)</p>
+          <p><strong>c) MOSFET:</strong> \(g_m = 2\sqrt{K\cdot I_{DQ}} = 2\sqrt{2\times10^{-3}\times2\times10^{-3}} = 2\times2\times10^{-3} = 4\,\text{mA/V}\)</p>
+          <div class="tbl-wrap"><table>
+            <tr><th>Dispositivo</th><th>gm</th><th>|Av| = gm·RC</th></tr>
+            <tr><td>BJT</td><td>80 mA/V</td><td>80 × 4,7 = <strong>376</strong></td></tr>
+            <tr><td>JFET</td><td>2,24 mA/V</td><td>2,24 × 4,7 = <strong>10,5</strong></td></tr>
+            <tr><td>MOSFET enh.</td><td>4 mA/V</td><td>4 × 4,7 = <strong>18,8</strong></td></tr>
+          </table></div>
+          <p>El BJT gana por goleada en ganancia. Los FETs compensan con su altísima resistencia de entrada (\(I_G \approx 0\)).</p>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- FORMULARIO -->
+  <h2 id="formulario"><span class="icon">📋</span> Formulario rápido de bolsillo</h2>
+
+  <h3>Diodo</h3>
+  <pre><code>Ley:        ID = IS·(e^(VD/VT) - 1)   ;  VT = 25 mV @ 25°C
+Aprox.:     VD ≈ 0,7 V (Si)
+RCE:        ID = (V - VD) / R
+REST:       VD / ID
+ru:         VT / IDQ    (domina bajo nivel)
+rd:         ru + rb
+Dinámica:   id = vs / (R + rd)</code></pre>
+
+  <h3>BJT</h3>
+  <pre><code>Ganancia:   IC = hFE · IB     IE = IC + IB
+Zona activa: B-E directa, B-C inversa
+
+Polarización (divisor):
+  VBT  = VCC · R2/(R1+R2)
+  RBT  = R1‖R2
+  ICQ  = (VBT - 0,7) / (RE + RBT/hFE)   → si RE >> RBT/hFE: ICQ ≈ (VBT-0,7)/RE
+  VCEQ = VCC - ICQ·(RC+RE)
+
+RCE:  VCE=0 → IC=VCC/(RC+RE)  ;  IC=0 → VCE=VCC
+
+Zona de operación:
+  Activa:     VBE ≈ 0,7 V  y  VCE > 0,2 V
+  Saturación: VCE < 0,2 V
+  Corte:      IB ≈ 0
+
+Configuraciones (señal pequeña):
+  EC: Av = -gm·Rd  ;  Ri = hie  ;  Ro = ro
+  CC: Av ≤ 1       ;  Ri alta   ;  Ro = hib (baja)
+  BC: Av = gm·Rd   ;  Ri = hib  ;  Ro = hob⁻¹ (muy alta)</code></pre>
+
+  <h3>FET / MOSFET</h3>
+  <pre><code>IG ≈ 0 siempre
+
+JFET / MOSFET depletion (saturación):
+  iD  = IDSS·(1 - vGS/VP)²    (canal N: VP < 0)
+  gm  = (2/|VP|)·√(IDSS·IDQ)
+
+MOSFET enhancement (saturación):
+  iD  = K·(vGS - VT)²         (canal N: VT > 0)
+  K   = IDS(ON)/(VGS(ON)-VT)²
+  gm  = 2·√(K·IDQ)  =  2·IDQ/(VGS-VT)
+
+Saturación OK si:  VDS > VGS - VP/T   ← ¡SIEMPRE VERIFICAR!
+
+Autopolarización (JFET):  VGSQ = −IDQ·RS   →  resolver con iD iterando
+Divisor (MOSFET enh.):    VGSQ = VDD·R2/(R1+R2)  →  IDQ = K·(VGSQ-VT)²
+VDSQ = VDD - IDQ·(RD+RS)
+
+Configuraciones:
+  FC (equiv. EC): Av = -gm·(RD‖ro)  ;  Ri = RG  ;  Ro = RD‖ro
+  DC (equiv. CC): Av ≈ 1             ;  Ri = RG  ;  Ro ≈ 1/gm
+  GC (equiv. BC): Av = gm·RD         ;  Ri ≈ 1/gm</code></pre>
+
+  <div class="callout danger" style="margin-top:1.5rem">
+    <span class="ico">🔴</span>
+    <div>
+      <strong>Lo que no podés fallar en el examen:</strong><br>
+      1. Calcular \(V_{BT}\) y \(R_{BT}\) con Thévenin (no adivinar VBT).<br>
+      2. Usar la fórmula correcta de \(I_{CQ}\) con el término \(R_{BT}/h_{FE}\).<br>
+      3. Verificar que \(V_{CEQ} > 0{,}2\,\text{V}\) (activa) y \(V_{DSQ} > V_{GSQ}-V_{P/T}\) (saturación FET).<br>
+      4. No confundir "saturación FET" con "saturación BJT".
+    </div>
+  </div>
+
+  <hr>
+  <p style="color:var(--muted); font-size:.78rem; text-align:center; padding-bottom:.5rem;">
+    Fuentes: CAP1-EAI · CAP2a/2b-EAI · CAP3a/3b-EAI · EA1_Formulas_MOSFET · Virgili CAP1 · UTN FRBA
+  </p>
+
+</main>
+
+<script>
+  // Sidebar active link on scroll
+  // ── CHECKLIST ──
+  const CL_KEY = 'ea1_s1_cl';
+  function clLoad(){
+    const d=JSON.parse(localStorage.getItem(CL_KEY)||'{}');
+    document.querySelectorAll('#cl-grid input[type=checkbox]').forEach(cb=>{
+      cb.checked=!!d[cb.dataset.key];
+      cb.closest('.cl-item').classList.toggle('done',cb.checked);
+    });
+    clUpdate();
+  }
+  function clSave(){
+    const d={};
+    document.querySelectorAll('#cl-grid input[type=checkbox]').forEach(cb=>{
+      d[cb.dataset.key]=cb.checked;
+      cb.closest('.cl-item').classList.toggle('done',cb.checked);
+    });
+    localStorage.setItem(CL_KEY,JSON.stringify(d));
+    clUpdate();
+  }
+  function clUpdate(){
+    const cbs=[...document.querySelectorAll('#cl-grid input[type=checkbox]')];
+    const done=cbs.filter(c=>c.checked).length;
+    const total=cbs.length;
+    document.getElementById('cl-bar').style.width=(total?done/total*100:0)+'%';
+    document.getElementById('cl-pct').textContent=done+' / '+total+' completados';
+    clGlobal();
+  }
+  function clGlobal(){
+    const cfg=[{key:'ea1_s1_cl',total:13},{key:'ea1_s2_cl',total:13},{key:'ea1_s3_cl',total:14},{key:'ea1_s4_cl',total:16}];
+    let done=0,total=0;
+    cfg.forEach(c=>{const d=JSON.parse(localStorage.getItem(c.key)||'{}');done+=Object.values(d).filter(v=>v).length;total+=c.total;});
+    const pct=Math.round(done/total*100);
+    document.getElementById('cl-bar-global').style.width=pct+'%';
+    document.getElementById('cl-pct-global').textContent=done+' / '+total+' completados — '+pct+'%';
+  }
+  function clToggle(){
+    const b=document.getElementById('cl-body');
+    const btn=document.getElementById('cl-btn');
+    b.style.display=b.style.display==='none'?'block':'none';
+    btn.classList.toggle('open',b.style.display!=='none');
+  }
+  clLoad();
+
+  // ── MOBILE SIDEBAR ──
+  function toggleSidebar(){
+    const s=document.getElementById('sidebar');
+    const o=document.getElementById('overlay');
+    const open=s.classList.toggle('open');
+    o.classList.toggle('open',open);
+    document.body.style.overflow=open?'hidden':'';
+  }
+  function closeSidebar(){
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('overlay').classList.remove('open');
+    document.body.style.overflow='';
+  }
+  document.querySelectorAll('#sidebar a').forEach(a=>{
+    a.addEventListener('click',()=>{ if(window.innerWidth<=768) closeSidebar(); });
+  });
+
+  const links = document.querySelectorAll('aside a[href^="#"]');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        links.forEach(l => l.classList.remove('active'));
+        const a = document.querySelector(`aside a[href="#${e.target.id}"]`);
+        if (a) a.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+  document.querySelectorAll('h2[id], h3[id]').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
